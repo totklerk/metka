@@ -70,6 +70,43 @@
     settings.open=true;
     $('appearance').querySelector(':checked').focus();
   }
+  const toolMenus=Array.from(document.querySelectorAll('details.tool-menu'));
+  function positionMenu(menu) {
+    const panel=menu.querySelector('.tool-panel'),anchor=menu.querySelector('summary').getBoundingClientRect();
+    panel.style.left=Math.max(8,Math.min(anchor.left,window.innerWidth-panel.offsetWidth-8))+'px';
+    panel.style.top=anchor.bottom+6+'px';
+    panel.style.maxHeight=Math.max(64,window.innerHeight-anchor.bottom-16)+'px';
+  }
+  function closeMenus(except) {
+    for(const menu of toolMenus)if(menu!==except)menu.open=false;
+  }
+  for(const menu of toolMenus){
+    menu.querySelector('summary').onclick=()=>closeMenus(menu);
+    menu.ontoggle=()=>{if(menu.open)positionMenu(menu);};
+    menu.addEventListener('focusout',e=>{
+      if(e.relatedTarget && !menu.contains(e.relatedTarget))menu.open=false;
+    });
+  }
+  document.addEventListener('pointerdown',e=>closeMenus(e.target.closest('.tool-menu')));
+  document.querySelector('.options-bar').addEventListener('scroll',()=>{
+    for(const menu of toolMenus)if(menu.open)positionMenu(menu);
+  });
+  window.addEventListener('resize',()=>{for(const menu of toolMenus)if(menu.open)positionMenu(menu);});
+  function returnToText() {
+    if(!toolMenus.some(menu=>menu.open && menu.contains(document.activeElement)))entry.focus({preventScroll:true});
+  }
+  const helpPanel=$('helpPanel');
+  let beforeHelp=null;
+  function openHelp() {
+    closeMenus();settings.open=false;beforeHelp=document.activeElement;
+    helpPanel.hidden=false;$('closeHelp').focus({preventScroll:true});
+  }
+  function closeHelp() {
+    helpPanel.hidden=true;
+    if(beforeHelp?.isConnected)beforeHelp.focus({preventScroll:true});
+  }
+  $('help').onclick=openHelp;$('closeHelp').onclick=closeHelp;
+  helpPanel.onpointerdown=e=>{if(e.target===helpPanel)closeHelp();};
   const fontPicker = $('font');
   const defaultFont = fontPicker.value;
   const lineSizes = [2,4,8,12,20,32];
@@ -93,11 +130,19 @@
       (draft && textChanged(draft, entry.value)));
   }
   const hints = {
+    edit:'Выбери пометку. Потяни, чтобы передвинуть, или нажми Delete, чтобы удалить.',
     brush:'Рисуй мышью или трекпадом.',
     text:'Нажми, чтобы написать. Потяни за надпись, чтобы переместить.',
     arrow:'Щёлкни для готовой стрелки или потяни от начала к острию.'
   };
-  const hint = () => tool === "arrow" ? arrowHint() : hints[tool];
+  function hint() {
+    if(tool==='arrow')return arrowHint();
+    const m=marks()[selectedIndex];
+    if(tool!=='edit' || !m)return hints[tool];
+    const target=bubbleSelected && m.bubble?'облачко':({arrow:'стрелку',text:'текст',stroke:'штрих'})[m.kind];
+    const edit=m.bubble || m.kind==='text'?' · Enter — изменить текст':'';
+    return 'Потяни, чтобы передвинуть'+edit+' · ⌫ — удалить '+target+' · Esc — снять выделение.';
+  }
   function sync() {
     $('undo').disabled = !active || active.cursor === 0;
     $('redo').disabled = !active || active.cursor + 1 >= active.timeline.length;
@@ -128,7 +173,8 @@
     active.cursor=active.timeline.length-1;
     refresh();
   }
-  let selectedArrow = -1;
+  let selectedIndex = -1;
+  let bubbleSelected = false;
   const handleLayer = $('handles');
   const handles = Array.from(handleLayer.querySelectorAll('[data-point]'));
   const styleFields = ['shape','line','head'];
@@ -146,62 +192,118 @@
   }
   const captionInk='#20232a';
   const bubbleToggle=$('bubble'), captionSize=$('captionSize');
-  for(const size of sizes.text) captionSize.add(new Option(size+' px',String(size)));
-  captionSize.value='24';
+  const captionSizes=[...sizes.text.filter(n=>n<96),80,96,128,160];
+  for(const size of captionSizes) captionSize.add(new Option(size+' px',String(size)));
+  let preferredCaptionSize=null;
+  function newCaptionSize() {
+    if(preferredCaptionSize)return preferredCaptionSize;
+    const target=clamp(Math.max(canvas.width,canvas.height)*.035,40,160);
+    return captionSizes.reduce((best,n)=>Math.abs(n-target)<Math.abs(best-target)?n:best);
+  }
   function freshCaption() {
-    return {value:'',font:fontPicker.value,size:Number(captionSize.value)};
+    return {value:'',font:fontPicker.value,size:newCaptionSize()};
   }
-  function captionLines(value,maxWidth) {
-    const lines=[];
-    for(const paragraph of value.split('\n')) {
-      let line='', space='';
-      for(const word of paragraph.match(/\s+|\S+/g)||[]) {
-        if(/^\s/.test(word)){space=word;continue;}
-        const joined=line+space+word;space='';
-        if(ctx.measureText(joined).width<=maxWidth){line=joined;continue;}
-        if(line){lines.push(line);line='';}
-        if(ctx.measureText(word).width<=maxWidth){line=word;continue;}
-        for(const letter of word) {
-          if(line && ctx.measureText(line+letter).width>maxWidth){lines.push(line);line='';}
-          line+=letter;
-        }
-      }
-      lines.push(line);
+  // Measure editing and export in the same font and coordinate system. Scaling the
+  // result preserves native word wrapping even at fractional zoom or tiny sizes.
+  const captionUnit=64, captionLeading=80;
+  const mirror=document.createElement('div');
+  mirror.id='captionMeasure';
+  mirror.setAttribute('aria-hidden','true');
+  const mirrorText=document.createTextNode('');
+  mirror.appendChild(mirrorText);document.body.appendChild(mirror);
+  const layoutCache=new WeakMap();
+
+  function visualLines(value) {
+    const result=[], range=document.createRange();
+    function rowAt(offset) {
+      range.setStart(mirrorText,offset);range.setEnd(mirrorText,offset+1);
+      return range.getBoundingClientRect().top;
     }
-    return lines;
+    let offset=0;
+    for(const paragraph of value.split('\n')) {
+      const end=offset+paragraph.length;
+      if(offset===end)result.push('');
+      while(offset<end) {
+        const top=rowAt(offset);
+        let low=offset+1,high=end;
+        // Find the first character on the next visual line.
+        while(low<high) {
+          const mid=Math.floor((low+high)/2);
+          if(rowAt(mid)<top+captionLeading/2)low=mid+1;else high=mid;
+        }
+        result.push(value.slice(offset,low));offset=low;
+      }
+      offset=end+1;
+    }
+    return result;
   }
-  function bubbleBox(m,caption=m.caption) {
-    const W=canvas.width,H=canvas.height,atTip=m.bubbleSide==='end';
+  function captionLayout(caption,value) {
+    const W=canvas.width,H=canvas.height, cached=layoutCache.get(caption);
+    if(cached && cached.value===value && cached.font===caption.font && cached.requested===caption.size &&
+       cached.W===W && cached.H===H)return cached;
+    const font='600 '+captionUnit+'px/'+captionLeading+'px '+caption.font;
+    mirror.style.font=font;
+    mirrorText.data=value+'\u200b'; // Include the caret line after a final newline.
+    ctx.save();ctx.font='600 '+captionUnit+'px '+caption.font;
+    let longest=captionUnit*.4, ems=0;
+    const paragraphs=value.split('\n');
+    for(const paragraph of paragraphs) {
+      const advance=ctx.measureText(paragraph.replace(/\t/g,'    ')).width;
+      longest=Math.max(longest,advance);
+      ems+=advance/captionUnit;
+    }
+    ctx.restore();
+    const load=ems+8*(paragraphs.length-1);
+    const edge=Math.min(3,W/12,H/12), maxW=W-2*edge,maxH=H-2*edge;
+    const preferred=caption.size;
+    // Start at the chosen size. Longer captions gradually get more horizontal
+    // space and a smaller font, without discrete jumps between preset sizes.
+    let size=preferred/Math.pow(Math.max(1,load/52),.18);
+    size=Math.min(size,maxH/1.3,maxW/2);
+    const idealWidth=preferred*Math.max(14,Math.sqrt(load*3.4));
+    function measure(size,outerWidth) {
+      const ratio=size/captionUnit,pad=Math.min(size*.46,maxW/12,maxH/12);
+      const textWidth=Math.max(1,Math.min(Math.ceil(longest+4),Math.floor((outerWidth-2*pad)/ratio)));
+      mirror.style.width=textWidth+'px';
+      const textHeight=mirror.offsetHeight+2;
+      return {fontStyle:font,size,pad,textWidth,textHeight,width:textWidth*ratio+2*pad,height:textHeight*ratio+2*pad};
+    }
+    let b=measure(size,Math.min(maxW,idealWidth));
+    if(b.height>maxH && idealWidth<maxW)b=measure(size,maxW);
+    if(b.height>maxH) {
+      let high=size,low=size*maxH/b.height*.95;
+      b=measure(low,maxW);
+      while(b.height>maxH){low/=2;b=measure(low,maxW);}
+      for(let i=0;i<10;i++){
+        const mid=(low+high)/2,test=measure(mid,maxW);
+        if(test.height<=maxH)low=mid;else high=mid;
+      }
+      b=measure(low,maxW);
+    }
+    b.lines=visualLines(value);
+    Object.assign(b,{value,font:caption.font,requested:caption.size,W,H});
+    layoutCache.set(caption,b);return b;
+  }
+  function bubbleBox(m,caption=m.caption,value=caption.value) {
+    const b=captionLayout(caption,value);
+    const {width,height,W,H}=b,atTip=m.bubbleSide==='end';
     const p=atTip?m.end:m.start,t=atTip?m.start:m.end;
     const edge=Math.min(3,W/12,H/12);
-    let size=Math.min(caption.size,Math.max(1,(H-2*edge)/2));
-    let pad,lines,width,height;
-    // Resize very long captions to keep their text inside the screenshot.
-    while(true) {
-      ctx.font='600 '+size+'px '+caption.font;
-      pad=Math.min(Math.max(4,size*.46),W/12,H/12);
-      const available=Math.max(1,W-2*(edge+pad));
-      const limit=Math.min(available,Math.max(320,size*12));
-      lines=captionLines(caption.value,limit);
-      let widest=Math.min(limit,size*5);
-      for(const line of lines) widest=Math.max(widest,ctx.measureText(line).width);
-      width=Math.min(W-2*edge,Math.ceil(widest+2*pad+2));
-      height=lines.length*size*1.25+2*pad;
-      if(height<=H-2*edge || size<=1)break;
-      size=Math.max(1,Math.min(size-1,Math.floor(size*Math.sqrt((H-2*edge)/height))));
-    }
-    height=Math.min(height,H-2*edge);
     const dx=t.x-p.x,dy=t.y-p.y,len=Math.hypot(dx,dy)||1;
-    let best=null,bestScore=Infinity;
+    // Pick the anchor direction independently of text length, so typing keeps
+    // the bubble on the same side of its arrow.
+    const refW=Math.min(8*caption.size,W*.45),refH=Math.min(2*caption.size,H*.33);
+    let sideX=0,sideY=0,bestScore=Infinity;
     for(const [sx,sy] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-      const overlap=atTip ? 0 : edge;
-      const left=p.x-width/2+sx*(width/2-overlap), top=p.y-height/2+sy*(height/2-overlap);
-      const x=clamp(left,edge,W-width-edge),y=clamp(top,edge,H-height-edge);
-      const overlapsTip=t.x>=x-2 && t.x<=x+width+2 && t.y>=y-2 && t.y<=y+height+2;
-      const score=1+(sx*dx+sy*dy)/len + Math.abs(x-left)/Math.max(1,width)+Math.abs(y-top)/Math.max(1,height)+(overlapsTip?5:0);
-      if(score<bestScore){best={x,y,width,height,pad,size,lines};bestScore=score;}
+      const left=p.x-refW/2+sx*refW/2,top=p.y-refH/2+sy*refH/2;
+      const x=clamp(left,edge,W-refW-edge),y=clamp(top,edge,H-refH-edge);
+      const coversTip=t.x>=x && t.x<=x+refW && t.y>=y && t.y<=y+refH;
+      const score=(sx*dx+sy*dy)/len+Math.abs(x-left)/refW+Math.abs(y-top)/refH+(coversTip?5:0);
+      if(score<bestScore){sideX=sx;sideY=sy;bestScore=score;}
     }
-    return best;
+    const overlap=atTip?0:edge;
+    return {...b,x:clamp(p.x-width/2+sideX*(width/2-overlap),edge,W-width-edge),
+      y:clamp(p.y-height/2+sideY*(height/2-overlap),edge,H-height-edge)};
   }
   function bubbleContains(m,p) {
     if(!m.bubble || !m.caption)return false;
@@ -209,8 +311,8 @@
     return p.x>=b.x && p.x<=b.x+b.width && p.y>=b.y && p.y<=b.y+b.height;
   }
   function drawBubble(m, editing) {
-    const caption=editing ? {value:entry.value,font:draft.font,size:draft.size} : m.caption;
-    const b=bubbleBox(m,caption);
+    const caption=editing?draft:m.caption;
+    const b=bubbleBox(m,caption,editing?entry.value:caption.value);
     const x=b.x,y=b.y,right=x+b.width,bottom=y+b.height;
     const r=Math.min(b.size*.6,b.width/2,b.height/2);
     ctx.save();
@@ -222,15 +324,44 @@
     ctx.fillStyle='#fff';ctx.fill();
     ctx.lineWidth=stroke;ctx.strokeStyle=m.color;ctx.stroke();
     if(!editing){
-      ctx.clip();ctx.fillStyle=captionInk;ctx.font='600 '+b.size+'px '+caption.font;
+      ctx.translate(x+b.pad,y+b.pad);ctx.scale(b.size/captionUnit,b.size/captionUnit);
+      ctx.fillStyle=captionInk;ctx.font='600 '+captionUnit+'px '+caption.font;
       ctx.textBaseline='alphabetic';
-      b.lines.forEach((line,i)=>ctx.fillText(line,x+b.pad,y+b.pad+b.size*(.96+i*1.25)));
+      b.lines.forEach((line,i)=>{
+        const baseline=captionUnit*.96+i*captionLeading;
+        if(!line.includes('\t')){ctx.fillText(line,0,baseline);return;}
+        const parts=line.split('\t');
+        const tab=ctx.measureText(' ').width*4;
+        let advance=0;
+        for(const part of parts){
+          ctx.fillText(part,advance,baseline);
+          advance=(Math.floor((advance+ctx.measureText(part).width)/tab)+1)*tab;
+        }
+      });
     }
     ctx.restore();
   }
   function captionControls() {
-    const on=tool==='arrow' && bubbleToggle.checked;
-    $('fontLabel').hidden=tool!=='text' && !on;
+    const mark=marks()[selectedIndex];
+    const showArrow=tool==='arrow' || (tool==='edit' && mark?.kind==='arrow');
+    const on=showArrow && bubbleToggle.checked;
+    $('arrowOptions').hidden=!showArrow;
+    $('editHint').hidden=tool!=='edit' || Boolean(mark);
+    const textEditing=tool==='text' || draft?.kind==='text';
+    $('textDecor').hidden=!textEditing;
+    $('size').parentElement.hidden=$('color').parentElement.hidden=tool==='edit' && !showArrow && !textEditing;
+    $('deleteMark').hidden=tool!=='edit' || !mark;
+    $('deleteMark').disabled=Boolean(draft);
+    const names={arrow:'стрелку',stroke:'штрих',text:'текст'};
+    if(mark)$('deleteMark').textContent='Удалить '+(bubbleSelected && mark.bubble?'облачко':names[mark.kind]);
+    if(!mark?.bubble)captionSize.value=String(newCaptionSize());
+    $('captionSmaller').disabled=captionSize.selectedIndex<=0;
+    $('captionLarger').disabled=captionSize.selectedIndex===captionSizes.length-1;
+    const fontSlot=showArrow?$('bubbleFontSlot'):$('textFontSlot');
+    if($('fontLabel').parentElement!==fontSlot)fontSlot.appendChild($('fontLabel'));
+    $('textFontSlot').hidden=!textEditing;
+    $('bubbleFontSlot').hidden=!on;
+    $('fontLabel').hidden=!textEditing && !on;
     $('captionSizeLabel').hidden=!on;
     $('bubbleSideLabel').hidden=!on;
   }
@@ -252,14 +383,30 @@
     }
     return points;
   }
-  function drawArrow(m) {
-    const points=arrowPath(m);
+  function arrowEnds(m,points) {
     const last=points.length-1;
     let length=0;
-    for (let i=1;i<=last;i++) length+=gap(points[i-1],points[i]);
-    if (length<.01) return;
+    for(let i=1;i<=last;i++)length+=gap(points[i-1],points[i]);
     const width=Math.min(m.size,length/5);
-    const headSize=Math.min(length*.36, Math.max(10,width*(m.line==='double'?5:3.8)));
+    const headSize=Math.min(length*.36,Math.max(10,width*(m.line==='double'?5:3.8)));
+    function headPath(p,prev) {
+      const angle=Math.atan2(p.y-prev.y,p.x-prev.x);
+      const dx=Math.cos(angle)*headSize,dy=Math.sin(angle)*headSize;
+      const path=new Path2D();
+      path.moveTo(p.x-dx+dy*.5,p.y-dy-dx*.5);
+      path.lineTo(p.x,p.y);path.lineTo(p.x-dx-dy*.5,p.y-dy+dx*.5);
+      if (m.head==='filled') path.closePath();
+      return path;
+    }
+    const heads=[];
+    if (m.head!=='none') heads.push(headPath(points[last],points[last-1]));
+    if (m.head==='both') heads.push(headPath(points[0],points[1]));
+    return {heads,width};
+  }
+  function drawArrow(m) {
+    const points=arrowPath(m),last=points.length-1;
+    const {heads,width}=arrowEnds(m,points);
+    if(!width)return;
     function railPath(offset) {
       const path=new Path2D();
       for (let i=0;i<=last;i++) {
@@ -270,20 +417,8 @@
       }
       return path;
     }
-    function headPath(p,prev) {
-      const angle=Math.atan2(p.y-prev.y,p.x-prev.x);
-      const dx=Math.cos(angle)*headSize,dy=Math.sin(angle)*headSize;
-      const path=new Path2D();
-      path.moveTo(p.x-dx+dy*.5,p.y-dy-dx*.5);
-      path.lineTo(p.x,p.y);path.lineTo(p.x-dx-dy*.5,p.y-dy+dx*.5);
-      if (m.head==='filled') path.closePath();
-      return path;
-    }
     const rails=m.line==='double' ? [railPath(width*.70),railPath(-width*.70)] : [railPath(0)];
     const shaftWidth=m.line==='double' ? width*.64 : width;
-    const heads=[];
-    if (m.head!=='none') heads.push(headPath(points[last],points[last-1]));
-    if (m.head==='both') heads.push(headPath(points[0],points[1]));
     const dash=m.line==='dots' ? [.01,width*2.5] : m.line==='dashes' ? [width*2.9,width*2.2] : [];
     function paintArrow(color,border) {
       ctx.strokeStyle=ctx.fillStyle=color;
@@ -307,23 +442,54 @@
     paintArrow(m.color,0);
     ctx.restore();
   }
-  function arrowAt(p) {
-    for (let i=marks().length-1;i>=0;i--) {
-      const m=marks()[i];
-      if (m.kind!=='arrow') continue;
-      if (bubbleContains(m,p)) return i;
-      const pts=arrowPath(m), tolerance=7/scale+m.size;
-      for (let j=1;j<pts.length;j++) {
-        const a=pts[j-1],b=pts[j],dx=b.x-a.x,dy=b.y-a.y;
-        const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
-        if (Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)<=tolerance) return i;
-      }
+  function nearPath(p,points,tolerance) {
+    if(points.length===1)return gap(p,points[0])<=tolerance;
+    for(let i=1;i<points.length;i++) {
+      const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y;
+      const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+      if(Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)<=tolerance)return true;
+    }
+    return false;
+  }
+  function markAt(p,kind) {
+    const list=marks();
+    for(let i=list.length-1;i>=0;i--) {
+      const m=list[i];
+      if(kind && m.kind!==kind)continue;
+      if(m.kind==='arrow'){
+        if(bubbleContains(m,p))return i;
+        const points=arrowPath(m),slop=7/scale;
+        if(nearPath(p,points,m.size+slop))return i;
+        const {heads,width}=arrowEnds(m,points);
+        ctx.save();ctx.lineWidth=width+2*slop;ctx.lineCap=ctx.lineJoin='round';ctx.setLineDash([]);
+        const hit=heads.some(path=>ctx.isPointInStroke(path,p.x,p.y) || (m.head==='filled' && ctx.isPointInPath(path,p.x,p.y)));
+        ctx.restore();
+        if(hit)return i;
+      } else if(m.kind==='text'){
+        const b=textBounds(m),pad=4/scale;
+        if(p.x>=m.x-pad && p.x<=m.x+b.w+pad && p.y>=m.y-pad && p.y<=m.y+b.h+pad)return i;
+      } else if(nearPath(p,m.points,m.size/2+5/scale))return i;
     }
     return -1;
   }
+  function objectBounds(m) {
+    if(m.kind==='text')return {x:m.x,y:m.y,...textBounds(m)};
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const p of m.points){
+      left=Math.min(left,p.x);top=Math.min(top,p.y);
+      right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);
+    }
+    return {x:left-m.size/2,y:top-m.size/2,w:right-left+m.size,h:bottom-top+m.size};
+  }
   function drawHandles() {
-    const m=gesture && gesture.kind==='editArrow' ? gesture.preview : marks()[selectedArrow];
-    handleLayer.hidden=tool!=='arrow' || !m || m.kind!=='arrow' || Boolean(draft && draft.kind==='caption');
+    const m=gesture?.preview || marks()[selectedIndex];
+    const box=$('selectionBox');
+    box.hidden=tool!=='edit' || !m || m.kind==='arrow' || Boolean(draft);
+    if(!box.hidden){
+      const b=objectBounds(m);
+      Object.assign(box.style,{left:b.x*scale+'px',top:b.y*scale+'px',width:b.w*scale+'px',height:b.h*scale+'px'});
+    }
+    handleLayer.hidden=!(tool==='arrow'||tool==='edit') || !m || m.kind!=='arrow' || Boolean(draft);
     if(handleLayer.hidden) return;
     function guide(id,a,b) {
       const line=$(id);
@@ -340,7 +506,8 @@
     }
   }
   function selectArrow(index) {
-    selectedArrow=index;
+    selectedIndex=index;
+    bubbleSelected=false;
     const m=marks()[index];
     if (!m) return;
     for (const field of styleFields) $(field).value=m[field];
@@ -357,15 +524,15 @@
     commit(next);
   }
   function applyArrowStyle() {
-    if(tool!=='arrow'||selectedArrow<0||gesture)return;
-    const m=marks()[selectedArrow], fields={size:chosenSize.arrow,color:$('color').value,outline:arrowOutline.checked};
+    if(!['arrow','edit'].includes(tool)||marks()[selectedIndex]?.kind!=='arrow'||gesture)return;
+    const m=marks()[selectedIndex], fields={size:chosenSize.arrow,color:$('color').value,outline:arrowOutline.checked};
     for(const key of styleFields)fields[key]=$(key).value;
-    if(Object.keys(fields).some(key=>m[key]!==fields[key])) replaceArrow(selectedArrow,{...m,...fields});
+    if(Object.keys(fields).some(key=>m[key]!==fields[key])) replaceArrow(selectedIndex,{...m,...fields});
     say(arrowHint());
   }
   function arrowHint() {
-    if(selectedArrow<0) return bubbleToggle.checked ? 'Нарисуй стрелку и введи текст в облачко.' : hints.arrow;
-    if(marks()[selectedArrow] && marks()[selectedArrow].bubble) return 'Щёлкни по облачку, чтобы изменить подпись, или потяни его, чтобы передвинуть.';
+    if(selectedIndex<0) return bubbleToggle.checked ? 'Нарисуй стрелку и введи текст в облачко.' : hints.arrow;
+    if(marks()[selectedIndex] && marks()[selectedIndex].bubble) return 'Щёлкни по облачку, чтобы изменить подпись, или потяни его, чтобы передвинуть.';
     return $('shape').value==='curve' ? 'Тяни синие точки, чтобы менять изгиб. Esc — снять выделение.' :
       'Тяни за концы, чтобы менять направление и длину. Esc — снять выделение.';
   }
@@ -396,35 +563,35 @@
     finishText(true);selectArrow(index);
     gesture={kind:'editArrow',index,id:e.pointerId,start:at(e),part,preview:marks()[index],moved:false};
     canvas.setPointerCapture(e.pointerId);
-    drawHandles(); say(arrowHint());
+    drawHandles(); say(hint());
   }
   for(const h of handles) {
     h.onpointerdown=e=>{
-      if(gesture || e.button!==0 || selectedArrow<0) return;
-      e.preventDefault();beginArrowEdit(e,selectedArrow,h.dataset.point);
+      if(gesture || e.button!==0 || selectedIndex<0) return;
+      e.preventDefault();beginArrowEdit(e,selectedIndex,h.dataset.point);
     };
     h.onkeydown=e=>{
       const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
       const d=directions[e.key];
-      if(!d||selectedArrow<0)return;
-      e.preventDefault();const m=marks()[selectedArrow],key=h.dataset.point,old=m[key],step=e.shiftKey?10:1;
-      replaceArrow(selectedArrow,editedArrow(m,key,old,{x:old.x+d[0]*step,y:old.y+d[1]*step}));
+      if(!d||selectedIndex<0)return;
+      e.preventDefault();const m=marks()[selectedIndex],key=h.dataset.point,old=m[key],step=e.shiftKey?10:1;
+      replaceArrow(selectedIndex,editedArrow(m,key,old,{x:old.x+d[0]*step,y:old.y+d[1]*step}));
     };
   }
   for(const key of styleFields) $(key).onchange=applyArrowStyle;
   arrowOutline.onchange=applyArrowStyle;
   $('bubbleSide').onchange=()=>{
-    const m=marks()[selectedArrow];
+    const m=marks()[selectedIndex];
     if(!m || !m.bubble)return;
-    replaceArrow(selectedArrow,{...m,bubbleSide:$('bubbleSide').value});
-    if(draft && draft.kind==='caption'){updateEntry();entry.focus();}
+    replaceArrow(selectedIndex,{...m,bubbleSide:$('bubbleSide').value});
+    if(draft && draft.kind==='caption'){updateEntry();returnToText();}
   };
   bubbleToggle.onchange=()=>{
     finishText(true);captionControls();
-    const m=marks()[selectedArrow];
+    const m=marks()[selectedIndex];
     if(!m || m.kind!=='arrow'){if(active)say(hint());return;}
-    replaceArrow(selectedArrow,{...m,bubble:bubbleToggle.checked,caption:m.caption || freshCaption()});
-    if(bubbleToggle.checked) editCaption(selectedArrow);
+    replaceArrow(selectedIndex,{...m,bubble:bubbleToggle.checked,caption:m.caption || freshCaption()});
+    if(bubbleToggle.checked) editCaption(selectedIndex);
     else say(hint());
   };
   function drawMark(mark,editingCaption=false) {
@@ -474,7 +641,7 @@
       requestAnimationFrame(() => { paintQueued = false; paint(); });
     }
   }
-  function refresh() { paint(); sync(); }
+  function refresh() { captionControls();paint();sync(); }
   function textBounds(m) {
     ctx.font = '600 ' + m.size + 'px ' + (m.font || defaultFont);
     const lines = m.value.split('\n');
@@ -497,11 +664,12 @@
   function updateEntry() {
     if (!draft) return;
     if(draft.kind==='caption'){
-      const b=bubbleBox(marks()[draft.index],{value:entry.value,size:draft.size,font:draft.font});
+      const b=bubbleBox(marks()[draft.index],draft,entry.value);
       entry.style.left=(b.x+b.pad)*scale+'px';entry.style.top=(b.y+b.pad)*scale+'px';
-      entry.style.width=Math.max(1,(b.width-2*b.pad)*scale)+'px';
-      entry.style.height=Math.max(1,(b.height-2*b.pad)*scale)+'px';
-      entry.style.font='600 '+b.size*scale+'px/'+b.size*1.25*scale+'px '+draft.font;
+      entry.style.width=b.textWidth+'px';entry.style.height=b.textHeight+'px';
+      entry.style.font=b.fontStyle;
+      entry.style.transform='scale('+(scale*b.size/captionUnit)+')';
+      entry.scrollLeft=0;entry.scrollTop=0;
       entry.style.color=captionInk;
       return;
     }
@@ -526,20 +694,20 @@
   const resize = new ResizeObserver(layout);
   resize.observe(area);
   function toolUI() {
-    ['brush','text','arrow'].forEach(t => $(t).setAttribute('aria-pressed',String(t === tool)));
+    ['edit','brush','text','arrow'].forEach(t => $(t).setAttribute('aria-pressed',String(t === tool)));
     captionControls();
-    $('arrowOptions').hidden = tool !== 'arrow';
-    $('textDecor').hidden = tool !== 'text';
-    $('sizeLabel').textContent = tool === 'text' ? 'Размер' : 'Толщина';
+    const sizeTool=tool==='edit' ? (draft?.kind==='text'?'text':'arrow') : tool;
+    $('sizeLabel').textContent = sizeTool === 'text' ? 'Размер' : 'Толщина';
     $('size').textContent = '';
-    sizes[tool].forEach(n => $('size').add(new Option(n + ' px',String(n))));
-    $('size').value = chosenSize[tool];
-    canvas.style.cursor = tool === 'text' ? 'text' : 'crosshair';
+    sizes[sizeTool].forEach(n => $('size').add(new Option(n + ' px',String(n))));
+    $('size').value = chosenSize[sizeTool];
+    canvas.style.cursor=tool==='edit'?'default':tool==='text'?'text':'crosshair';
   }
   function choose(t) {
+    closeMenus();
     if (t !== tool) {
-      finishText(true);
-      selectedArrow=-1;
+      finishGesture(false);finishText(true);
+      selectedIndex=-1;
       if (t==='arrow') {
         $('shape').value='curve';
         $('line').value='dashes';
@@ -557,10 +725,10 @@
     draft={...original,kind:'caption',index,original};
     entry.value=original.value;
     entry.classList.add('caption-entry');entry.wrap='soft';
-    entry.placeholder='Подпись…';entry.setAttribute('aria-label','Подпись в облачке');
-    entry.hidden=false;updateEntry();refresh();entry.focus();
+    entry.placeholder='';entry.setAttribute('aria-label','Подпись в облачке');
+    entry.hidden=false;updateEntry();refresh();entry.focus({preventScroll:true});
     entry.setSelectionRange(entry.value.length,entry.value.length);
-    say('Enter — готово. Shift+Enter — новая строка.');
+    say('Введи подпись. А− и А+ меняют размер. Enter — готово, Shift+Enter — новая строка.');
   }
   function textDecorations() {
     return {frame:$('textFrame').checked ? $('frameColor').value : '',fill:$('textFill').checked ? $('fillColor').value : ''};
@@ -575,7 +743,7 @@
     Object.assign(draft,textDecorations());
     updateEntry();refresh();
   }
-  for(const id of ['textFrame','textFill'])$(id).onchange=()=>{changeDecoration();if(draft)entry.focus();};
+  for(const id of ['textFrame','textFill'])$(id).onchange=()=>{changeDecoration();if(draft)returnToText();};
   for(const id of ['frameColor','fillColor'])$(id).oninput=changeDecoration;
   function editText(p, index) {
     const original = index < 0 ? null : marks()[index];
@@ -592,8 +760,9 @@
       if(draft.fill)$('fillColor').value=draft.fill;
       syncDecorControls();
     }
+    if(tool==='edit')toolUI();
     entry.value = original ? original.value : '';
-    entry.hidden = false; updateEntry(); refresh(); entry.focus();
+    entry.hidden = false; updateEntry(); refresh(); entry.focus({preventScroll:true});
     entry.setSelectionRange(entry.value.length,entry.value.length);
     say('⌘↩ — применить текст, Esc — отменить.');
   }
@@ -602,7 +771,7 @@
     const d=draft, value=entry.value;
     draft=null; entry.hidden=true; entry.blur();entry.classList.remove('with-decor');
     if(d.kind==='caption'){
-      entry.classList.remove('caption-entry');entry.wrap='off';entry.placeholder='';
+      entry.classList.remove('caption-entry');entry.style.transform='';entry.wrap='off';entry.placeholder='';
       entry.setAttribute('aria-label','Текст на скриншоте');
       if(keep && textChanged(d,value)){
         replaceArrow(d.index,{...marks()[d.index],caption:{value,font:d.font,size:d.size}});
@@ -616,42 +785,73 @@
       const m={kind:'text',x:d.x,y:d.y,size:d.size,color:d.color,font:d.font,frame:d.frame||'',fill:d.fill||'',value};
       if (d.index<0 && value.trim()) next.push(m);
       else if (d.index>=0 && value.trim()) next[d.index]=m;
-      else if (d.index>=0) next.splice(d.index,1);
+      else if (d.index>=0) {
+        next.splice(d.index,1);
+        selectedIndex=-1;
+      }
       if (d.index>=0 || value.trim()) commit(next);
     }
+    if(tool==='edit')toolUI();
     say(hint()); refresh();
   }
-  function at(e) {
-    const rect=canvas.getBoundingClientRect();
+  function at(e,rect=canvas.getBoundingClientRect()) {
     return {x:(e.clientX-rect.left)*canvas.width/rect.width,y:(e.clientY-rect.top)*canvas.height/rect.height};
   }
-  function hitText(p) {
-    const list=marks(), pad=4/scale;
-    for (let i=list.length-1;i>=0;i--) {
-      const m=list[i];
-      if (m.kind!=='text') continue;
-      const b=textBounds(m);
-      if (p.x>=m.x-pad && p.x<=m.x+b.w+pad && p.y>=m.y-pad && p.y<=m.y+b.h+pad) return i;
-    }
-    return -1;
+  function editSelectedWords() {
+    const m=marks()[selectedIndex];
+    if(draft){entry.focus({preventScroll:true});return;}
+    if(m?.kind==='text'){
+      editText(m,selectedIndex);
+    } else if(m?.bubble)editCaption(selectedIndex);
   }
+  function deleteSelected() {
+    if(tool!=='edit' || gesture || draft || selectedIndex<0)return;
+    const next=marks().slice();
+    const mark=next[selectedIndex];
+    if(bubbleSelected && mark.bubble){
+      next[selectedIndex]={...mark,bubble:false,caption:null};
+      bubbleSelected=false;
+      bubbleToggle.checked=false;
+    } else {
+      next.splice(selectedIndex,1);
+      selectedIndex=-1;
+    }
+    commit(next);say('Удалено. ⌘Z — вернуть.');
+  }
+  $('deleteMark').onclick=deleteSelected;
+  canvas.ondblclick=e=>{
+    if(tool==='edit' && selectedIndex>=0 && markAt(at(e))===selectedIndex)editSelectedWords();
+  };
   canvas.onpointerdown = e => {
     if (!active || e.button!==0 || gesture) return;
-    e.preventDefault(); finishText(true);
-    const p=at(e);
+    e.preventDefault();
+    const frame=canvas.getBoundingClientRect(),p=at(e,frame);
+    finishText(true);
+    if(tool==='edit'){
+      canvas.focus({preventScroll:true});
+      selectedIndex=markAt(p);
+      const m=marks()[selectedIndex];
+      if(!m){refresh();say(hint());return;}
+      if(m.kind==='arrow')beginArrowEdit(e,selectedIndex,'body');
+      else gesture={kind:'moveObject',id:e.pointerId,index:selectedIndex,start:p,preview:m,moved:false};
+      bubbleSelected=Boolean(m.bubble && bubbleContains(m,p));
+      gesture.start=p;gesture.frame=frame;
+      canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
+      refresh();say(hint());return;
+    }
     if (tool==='text') {
-      const index=hitText(p);
+      const index=markAt(p,'text');
       if (index<0) {
-        const arrow=arrowAt(p);
+        const arrow=markAt(p,'arrow');
         if(arrow>=0 && bubbleContains(marks()[arrow],p)){choose('arrow');editCaption(arrow);}
         else editText(p,-1);
         return;
       }
       gesture={kind:'move',id:e.pointerId,start:p,index,preview:marks()[index],moved:false};
     } else if (tool==='arrow') {
-      const existing=arrowAt(p);
+      const existing=markAt(p,'arrow');
       if(existing>=0){beginArrowEdit(e,existing,bubbleContains(marks()[existing],p)?'caption':'body');return;}
-      selectedArrow=-1;
+      selectedIndex=-1;
       const length = Math.min(110/scale, canvas.width*.45);
       const end = {x:p.x + (p.x+length<=canvas.width ? length : -length), y:p.y};
       gesture={kind:'arrow',id:e.pointerId,moved:false,
@@ -662,8 +862,12 @@
     canvas.setPointerCapture(e.pointerId); refresh();
   };
   function advance(e) {
-    if (!gesture || e.pointerId!==gesture.id) return;
-    const p=at(e);
+    if(!gesture){
+      if(tool==='edit')canvas.style.cursor=markAt(at(e))>=0?'grab':'default';
+      return;
+    }
+    if(e.pointerId!==gesture.id)return;
+    const p=at(e,gesture.frame);
     if (gesture.kind==='stroke') {
       const samples=gesture.mark.points, last=samples[samples.length-1];
       if (p.x!==last.x || p.y!==last.y) samples.push(p);
@@ -679,9 +883,13 @@
     } else {
       const dx=p.x-gesture.start.x, dy=p.y-gesture.start.y;
       if (!gesture.moved && Math.hypot(dx,dy)*scale<3) return;
-      const original=marks()[gesture.index], b=textBounds(original);
+      const original=marks()[gesture.index], b=objectBounds(original);
+      const shiftX=clamp(dx,Math.min(0,-b.x),Math.max(0,canvas.width-b.x-b.w));
+      const shiftY=clamp(dy,Math.min(0,-b.y),Math.max(0,canvas.height-b.y-b.h));
       gesture.moved=true;
-      gesture.preview={...original,x:Math.max(0,Math.min(canvas.width-b.w,original.x+dx)),y:Math.max(0,Math.min(canvas.height-b.h,original.y+dy))};
+      gesture.preview=original.kind==='stroke'
+        ? {...original,points:original.points.map(p=>({x:p.x+shiftX,y:p.y+shiftY}))}
+        : {...original,x:original.x+shiftX,y:original.y+shiftY};
     }
     queuePaint();
   }
@@ -694,11 +902,12 @@
     const g=gesture;
     if(!g)return;
     gesture=null;
+    if(tool==='edit')canvas.style.cursor='grab';
     if(canvas.hasPointerCapture(g.id))canvas.releasePointerCapture(g.id);
     if (g.mark) {
-      if(g.mark.kind==='arrow') selectedArrow=marks().length;
+      if(g.mark.kind==='arrow') selectedIndex=marks().length;
       commit([...marks(),g.mark]);say(hint());
-      if(editOnClick && g.mark.bubble)editCaption(selectedArrow);
+      if(editOnClick && g.mark.bubble)editCaption(selectedIndex);
     }
     else if (g.moved) { const list=marks().slice();list[g.index]=g.preview;commit(list); }
     else if(editOnClick && g.kind==='move') editText(g.start,g.index);
@@ -706,25 +915,34 @@
     else {refresh();say(hint());}
   }
   canvas.onlostpointercapture=canvas.onpointercancel=e=>{
-    if (gesture && e.pointerId===gesture.id) {gesture=null;refresh();}
+    if (gesture && e.pointerId===gesture.id) {gesture=null;if(tool==='edit')canvas.style.cursor='default';refresh();}
   };
   entry.oninput=()=>{updateEntry();queuePaint();sync();};
   function captionFormatChanged() {
-    const m=marks()[selectedArrow];
-    if(!m || !m.bubble || tool!=='arrow')return;
+    const m=marks()[selectedIndex];
+    if(!m?.bubble || !['arrow','edit'].includes(tool))return;
     if(draft && draft.kind==='caption'){
       draft.font=fontPicker.value;draft.size=Number(captionSize.value);
-      updateEntry();refresh();entry.focus();
+      updateEntry();refresh();returnToText();
     } else {
-      replaceArrow(selectedArrow,{...m,caption:{...m.caption,font:fontPicker.value,size:Number(captionSize.value)}});
+      replaceArrow(selectedIndex,{...m,caption:{...m.caption,font:fontPicker.value,size:Number(captionSize.value)}});
     }
   }
-  captionSize.onchange=captionFormatChanged;
+  captionSize.onchange=()=>{
+    preferredCaptionSize=Number(captionSize.value);
+    captionFormatChanged();captionControls();
+  };
+  function stepCaptionSize(step){
+    captionSize.selectedIndex=clamp(captionSize.selectedIndex+step,0,captionSizes.length-1);
+    captionSize.onchange();
+  }
+  $('captionSmaller').onclick=()=>stepCaptionSize(-1);
+  $('captionLarger').onclick=()=>stepCaptionSize(1);
   fontPicker.onchange = () => {
-    if(tool==='arrow'){captionFormatChanged();return;}
+    if(tool==='arrow'||(tool==='edit' && draft?.kind!=='text')){captionFormatChanged();return;}
     if (!draft) return;
     draft.font = fontPicker.value;
-    updateEntry(); refresh(); entry.focus();
+    updateEntry(); refresh(); entry.focus({preventScroll:true});
   };
   entry.onkeydown=e=>{
     if (e.isComposing) return;
@@ -733,13 +951,13 @@
   };
   $('color').oninput=()=>{if(draft && draft.kind==='text'){draft.color=$('color').value;updateEntry();sync();}};
   $('color').onchange=applyArrowStyle;
-  $('size').onchange=()=>{chosenSize[tool]=Number($('size').value);applyArrowStyle();if(draft && draft.kind==='text'){draft.size=chosenSize.text;updateEntry();refresh();}};
-  for (const name of ['brush','text','arrow']) $(name).onclick=()=>choose(name);
+  $('size').onchange=()=>{chosenSize[tool==='edit' && draft?.kind==='text'?'text':tool==='edit'?'arrow':tool]=Number($('size').value);applyArrowStyle();if(draft && draft.kind==='text'){draft.size=chosenSize.text;updateEntry();refresh();}};
+  for (const name of ['edit','brush','text','arrow']) $(name).onclick=()=>choose(name);
   $('zoom').onclick=()=>{active.fit=!active.fit;layout();};
   function step(n) {
     if (gesture || !active) return;
     finishText(true); const to=active.cursor+n;
-    if(to>=0 && to<active.timeline.length){active.cursor=to;selectedArrow=-1;refresh();say(hint());}
+    if(to>=0 && to<active.timeline.length){active.cursor=to;selectedIndex=-1;refresh();say(hint());}
   }
   $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
   function activate(file) {
@@ -750,7 +968,7 @@
       active.scrollX=area.scrollLeft; active.scrollY=area.scrollTop;
     }
     active=file;
-    selectedArrow=-1;
+    selectedIndex=-1;
     $('empty').hidden=Boolean(file);
     $('pad').hidden=$('zoom').hidden=!file;
     if (file) {
@@ -927,8 +1145,21 @@
     if(!bridge && files.some(dirty)){e.preventDefault();e.returnValue='';}
   });
   window.addEventListener('keydown',e=>{
+    if(!helpPanel.hidden){
+      if(e.key==='Escape'){e.preventDefault();closeHelp();}
+      if(e.key==='Tab'){e.preventDefault();$('closeHelp').focus();}
+      return;
+    }
+    if(!closeTarget && e.key==='?' && !e.metaKey && !e.ctrlKey && !e.altKey &&
+       !['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName)){
+      e.preventDefault();openHelp();return;
+    }
     if(!closeTarget && (e.metaKey || e.ctrlKey) && e.code==='Comma'){
       e.preventDefault();openSettings();return;
+    }
+    const openMenu=e.key==='Escape' && toolMenus.find(menu=>menu.open);
+    if(openMenu){
+      e.preventDefault();openMenu.open=false;openMenu.querySelector('summary').focus({preventScroll:true});return;
     }
     if(settings.open && e.key==='Escape'){
       e.preventDefault();settings.open=false;settings.querySelector('summary').focus();return;
@@ -938,16 +1169,23 @@
       if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('stay')?$('discard'):$('stay')).focus();}
       return;
     }
-    if(e.key==='Escape' && selectedArrow>=0 && !gesture){selectedArrow=-1;drawHandles();say(hint());return;}
+    if(e.key==='Escape' && selectedIndex>=0 && !gesture){selectedIndex=-1;refresh();say(hint());return;}
     const cmd=e.metaKey||e.ctrlKey;
     if(cmd && (e.code==='KeyS' || e.code==='KeyO')) {
       e.preventDefault();action(e.code==='KeyS'?'save':'open');return;
     }
     if(e.target===entry || e.target.tagName==='SELECT' || e.target.tagName==='INPUT')return;
+    if(tool==='edit' && selectedIndex>=0 && !draft && !gesture && !settings.open && !cmd && !e.altKey &&
+       !toolMenus.some(menu=>menu.open)){
+      if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSelected();return;}
+      if(e.key==='Enter' && (e.target===canvas || e.target===document.body || e.target===window || handleLayer.contains(e.target instanceof Node ? e.target : null))){
+        e.preventDefault();editSelectedWords();return;
+      }
+    }
     if(cmd && e.code==='KeyZ'){
       e.preventDefault();action(e.shiftKey?'redo':'undo');
     } else if(!cmd && !e.altKey) {
-      const keyTool = {KeyB:'brush',KeyT:'text',KeyA:'arrow'}[e.code];
+      const keyTool = {KeyV:'edit',KeyB:'brush',KeyT:'text',KeyA:'arrow'}[e.code];
       if (keyTool) choose(keyTool);
     }
   });
