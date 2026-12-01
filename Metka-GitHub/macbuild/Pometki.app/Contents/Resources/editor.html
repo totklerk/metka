@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Метка</title><link rel="icon" type="image/png" href="AppIcon.png"><link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header>
+ <button id="open">Открыть…</button>
+ <div class="group" aria-label="Инструменты"><button id="brush" title="Кисть (B)" aria-pressed="true">Кисть</button><button id="text" title="Текст (T)" aria-pressed="false">Текст</button><button id="arrow" title="Стрелка (A)" aria-pressed="false">Стрелка</button></div>
+ <label class="color-label" title="Цвет пометки"><input id="color" type="color" value="#ff423c" aria-label="Цвет пометки"></label>
+ <label id="fontLabel" class="size-label" hidden>Шрифт
+  <select id="font">
+   <option value='-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'>Системный</option>
+   <option value="Arial, sans-serif">Arial</option>
+   <option value="Verdana, sans-serif">Verdana</option>
+   <option value="Georgia, serif">Georgia</option>
+   <option value='"Times New Roman", serif'>Times New Roman</option>
+   <option value='"Courier New", monospace'>Courier New</option>
+  </select>
+ </label>
+ <div id="textDecor" hidden>
+  <label class="size-label"><input type="checkbox" id="textFrame">Рамка</label>
+  <input type="color" id="frameColor" value="#202124" aria-label="Цвет рамки текста" hidden>
+  <label class="size-label"><input type="checkbox" id="textFill">Подложка</label>
+  <input type="color" id="fillColor" value="#ffffff" aria-label="Цвет подложки текста" hidden>
+ </div>
+ <div id="arrowOptions" hidden>
+  <label class="size-label">Форма <select id="shape"><option value="straight">Прямая</option><option value="curve">Гибкая</option></select></label>
+  <label class="size-label">Линия <select id="line"><option value="solid">Сплошная</option><option value="double">Двойная</option><option value="dots">Точки</option><option value="dashes">Штрихи</option></select></label>
+  <label class="size-label">Наконечник <select id="head"><option value="open">Открытый</option><option value="filled">Закрашенный</option><option value="both">С двух сторон</option><option value="none">Без наконечника</option></select></label>
+  <label class="size-label"><input id="arrowOutline" type="checkbox">Белая обводка</label>
+  <label class="size-label"><input id="bubble" type="checkbox">Облачко с подписью</label>
+  <label id="bubbleSideLabel" class="size-label" hidden>Положение <select id="bubbleSide"><option value="start">У основания</option><option value="end">У острия</option></select></label>
+  <label id="captionSizeLabel" class="size-label" hidden>Размер подписи <select id="captionSize"></select></label>
+ </div>
+ <label class="size-label"><span id="sizeLabel">Толщина</span><select id="size" aria-labelledby="sizeLabel"></select></label>
+ <div class="group"><button id="undo" title="Отменить (⌘Z)" aria-label="Отменить" disabled>↶</button><button id="redo" title="Повторить (⇧⌘Z)" aria-label="Повторить" disabled>↷</button></div>
+ <button id="save" class="primary" disabled>Сохранить PNG…</button>
+</header>
+<div id="fileTabs" role="tablist" aria-label="Открытые скриншоты" hidden></div>
+<input id="filePicker" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<main id="area">
+ <section id="empty">
+  <div class="paper-icon" aria-hidden="true"><i></i></div>
+  <h1>Перетащи сюда скриншоты</h1>
+  <p>PNG или JPEG из Finder</p>
+  <button id="emptyOpen" class="primary">Выбрать файлы…</button>
+  <button id="paste" class="plain">Вставить из буфера <kbd>⌘V</kbd></button>
+ </section>
+ <div id="pad" role="tabpanel" hidden><div id="sheet"><canvas id="canvas" aria-label="Скриншот с пометками"></canvas>
+  <div id="handles" hidden aria-label="Редактирование стрелки">
+   <i id="guide1" aria-hidden="true"></i><i id="guide2" aria-hidden="true"></i>
+   <button type="button" data-point="start" aria-label="Начало стрелки" title="Начало"></button>
+   <button type="button" data-point="end" aria-label="Конец стрелки" title="Конец"></button>
+   <button type="button" data-point="c1" aria-label="Первая точка изгиба" title="Потяни, чтобы изменить изгиб"></button>
+   <button type="button" data-point="c2" aria-label="Вторая точка изгиба" title="Потяни, чтобы изменить изгиб"></button>
+  </div>
+  <textarea id="entry" hidden spellcheck="false" wrap="off" aria-label="Текст на скриншоте"></textarea></div></div>
+</main>
+<footer>
+ <span id="status" role="status">Открой скриншот, чтобы начать.</span>
+ <button id="zoom" hidden>Масштаб 100%</button>
+ <details id="settings"><summary>Настройки…</summary>
+  <section aria-label="Настройки">
+   <fieldset id="appearance"><legend>Оформление</legend>
+    <div class="themes">
+     <label><input type="radio" name="theme" value="system" checked><i class="theme-preview auto" aria-hidden="true"></i><span>Как в системе</span></label>
+     <label><input type="radio" name="theme" value="light"><i class="theme-preview light" aria-hidden="true"></i><span>Светлое</span></label>
+     <label><input type="radio" name="theme" value="dark"><i class="theme-preview dark" aria-hidden="true"></i><span>Тёмное</span></label>
+    </div>
+   </fieldset>
+   <fieldset id="background"><legend>Фон рабочей области</legend>
+    <div class="swatches">
+     <label title="По теме"><input name="workspace" type="radio" value="system" aria-label="По теме" checked><i class="system-swatch" aria-hidden="true"></i></label>
+     <label title="Белый"><input name="workspace" type="radio" value="#ffffff" aria-label="Белый"><i style="--chip:#ffffff"></i></label>
+     <label title="Песочный"><input name="workspace" type="radio" value="#ede4d4" aria-label="Песочный"><i style="--chip:#ede4d4"></i></label>
+     <label title="Серо-голубой"><input name="workspace" type="radio" value="#b8c9df" aria-label="Серо-голубой"><i style="--chip:#b8c9df"></i></label>
+     <label title="Серый"><input name="workspace" type="radio" value="#888888" aria-label="Серый"><i style="--chip:#888888"></i></label>
+     <label title="Графит"><input name="workspace" type="radio" value="#202124" aria-label="Графит"><i style="--chip:#202124"></i></label>
+    </div>
+    <label class="custom-color"><span>Свой цвет</span><input id="backgroundColor" type="color" value="#b8c9df" aria-label="Свой цвет фона"></label>
+   </fieldset>
+  </section>
+ </details>
+</footer>
+<div id="confirm" hidden><section role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle"><h2 id="confirmTitle">Закрыть вкладку?</h2><p>Пометки на этом скриншоте ещё не сохранены.</p><div><button id="stay">Остаться</button><button id="discard">Закрыть без сохранения</button></div></section></div>
+<script src="editor.js"></script></body></html>

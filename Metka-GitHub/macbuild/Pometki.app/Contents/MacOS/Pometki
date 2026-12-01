@@ -1,0 +1,30 @@
+#!/bin/sh
+# Keep this process ID when AppKit takes over so Finder can reactivate the app.
+umask 077
+resources=$(CDPATH= cd -P "$(dirname "$0")/../Resources" && pwd) || exit 1
+launch_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/pometki.XXXXXXXX") || exit 1
+app_pid=$$
+log="$launch_dir/Запуск Метки.txt"
+
+observe_launch() {
+    seconds=0
+    while [ ! -f "$launch_dir/ready" ] && [ ! -f "$launch_dir/closed" ]; do
+        if [ -f "$launch_dir/failed" ] || ! kill -0 "$app_pid" 2>/dev/null || [ "$seconds" -ge 25 ]; then
+            break
+        fi
+        sleep 1
+        seconds=$((seconds+1))
+    done
+    if [ ! -f "$launch_dir/failed" ] && { [ -f "$launch_dir/ready" ] || [ -f "$launch_dir/closed" ]; }; then
+        rm -f "$launch_dir/ready" "$launch_dir/closed" "$log"
+        rmdir "$launch_dir" 2>/dev/null
+        return
+    fi
+    if [ "$seconds" -ge 25 ] || [ ! -s "$log" ]; then
+        echo "Окно редактора не подтвердило запуск за $seconds с." >> "$log"
+    fi
+    /usr/bin/osascript "$resources/launch-help.applescript" "$resources/Pometki.html" "$log"
+}
+
+observe_launch </dev/null >/dev/null 2>&1 &
+exec /usr/bin/osascript -l JavaScript "$resources/mac.js" "$resources" "$launch_dir" >"$log" 2>&1
