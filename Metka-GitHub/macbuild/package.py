@@ -8,7 +8,7 @@ app=Path('macbuild/Pometki.app')
 info={
  'CFBundleName':'Метка','CFBundleDisplayName':'Метка','CFBundlePackageType':'APPL',
  'CFBundleIdentifier':'app.pometki.screenshoteditor','CFBundleInfoDictionaryVersion':'6.0',
- 'CFBundleExecutable':'Metka','CFBundleVersion':'12','CFBundleShortVersionString':'1.7.0',
+ 'CFBundleExecutable':'Metka','CFBundleVersion':'14','CFBundleShortVersionString':'1.8.0',
  'CFBundleDevelopmentRegion':'ru','LSMinimumSystemVersion':'12.0','CFBundleIconFile':'AppIcon',
  'LSApplicationCategoryType':'public.app-category.graphics-design','NSHighResolutionCapable':True,
 }
