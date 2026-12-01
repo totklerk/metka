@@ -1,0 +1,89 @@
+name: Publish Metka 1.8.0
+on:
+  push:
+    branches: [publish-metka-1-8-0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare the approved release from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach origin/main
+          if git rev-parse --verify --quiet refs/tags/v1.8.0; then
+            echo "v1.8.0 already exists"; exit 1
+          fi
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+          import plistlib
+          import os
+
+          archive = Path('Metka-GitHub/Metka-Mac.zip')
+          app = Path('Metka-GitHub/macbuild/Pometki.app/Contents')
+          web = Path('Metka.html').read_bytes()
+          assert hashlib.sha256(web).hexdigest() == '65a6721aa2e15b6c4fc50d446477b091674f57e0642a9d0e331d422c80d9e117'
+          native = (app/'Resources/editor.html').read_text().replace("'self'", "'self' metka:")
+          native = native.replace('</body>', '<script src="channel.js"></script></body>').encode()
+          staged = archive.with_suffix('.new')
+          with ZipFile(archive) as old, ZipFile(staged, 'w') as new:
+              for entry in old.infolist():
+                  name = Path(entry.filename).name
+                  data = old.read(entry)
+                  if name == 'Info.plist':
+                      info = plistlib.loads(data)
+                      info.update(CFBundleVersion='14', CFBundleShortVersionString='1.8.0')
+                      data = plistlib.dumps(info)
+                  elif name == 'MetkaNative.html':
+                      data = native
+                  elif name == 'Pometki.html':
+                      data = web
+                  elif name in ('editor.html','editor.js','editor.css'):
+                      data = (app/'Resources'/name).read_bytes()
+                  if name in ('Info.plist','AppIcon.icns','AppIcon.png','MetkaNative.html','Pometki.html'):
+                      entry.date_time = (2026,12,1,23,12,36)
+                  elif name in ('editor.html','editor.js','editor.css'):
+                      entry.date_time = (2026,12,1,23,11,46)
+                  new.writestr(entry,data,compress_type=ZIP_DEFLATED,compresslevel=9)
+
+          # Validate the names, bytes and executable permissions of every entry against
+          # the tested archive, independently of the runner's compression library.
+          manifest = hashlib.sha256()
+          with ZipFile(staged) as bundle:
+              assert bundle.testzip() is None
+              for entry in bundle.infolist():
+                  manifest.update(entry.filename.encode() + b'\0')
+                  manifest.update((entry.external_attr >> 16).to_bytes(4,'big'))
+                  manifest.update(hashlib.sha256(bundle.read(entry)).digest())
+          assert manifest.hexdigest() == '45803eaf0540459ecf33a62d2a58381aa99d43e46a934a5ce91c651b3a242c7b'
+          os.replace(staged,archive)
+          PYTHON
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Metka-GitHub/Metka-Mac.zip
+          if ! git diff --cached --quiet; then git commit -m 'Опубликовать приложение «Метка» 1.8.0 для Mac'; fi
+          git push origin HEAD:refs/heads/main
+      - name: Publish both verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git show origin/main:Metka-GitHub/Metka-Mac.zip | cmp - Metka-GitHub/Metka-Mac.zip
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          В режиме «Правка» можно перемещать и удалять стрелки, надписи и штрихи кисти. Двойной щелчок по облачку открывает подпись. Длинные фразы переносятся автоматически и целиком помещаются в облачко.
+
+          Настройки стрелки и облачка собраны в меню. При выделении снимок сохраняет положение и масштаб. Справка открывается кнопкой «Справка» или клавишей ?.
+
+          Для Mac скачайте и распакуйте Metka-Mac.zip. Для браузера скачайте Metka.html и откройте его локально.
+          NOTES
+          gh release create v1.8.0 Metka-GitHub/Metka-Mac.zip Metka.html --target "$(git rev-parse HEAD)" --latest --title 'Метка 1.8.0' --notes-file "$RUNNER_TEMP/notes.md"
