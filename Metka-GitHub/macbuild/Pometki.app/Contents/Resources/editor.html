@@ -8,10 +8,17 @@
 </head>
 <body>
 <header>
+ <div class="main-bar">
  <button id="open">Открыть…</button>
- <div class="group" aria-label="Инструменты"><button id="brush" title="Кисть (B)" aria-pressed="true">Кисть</button><button id="text" title="Текст (T)" aria-pressed="false">Текст</button><button id="arrow" title="Стрелка (A)" aria-pressed="false">Стрелка</button></div>
+ <div class="group" aria-label="Инструменты"><button id="edit" title="Выбрать и переместить пометку (V)" aria-pressed="false">Правка</button><button id="brush" title="Кисть (B)" aria-pressed="true">Кисть</button><button id="text" title="Текст (T)" aria-pressed="false">Текст</button><button id="arrow" title="Стрелка (A)" aria-pressed="false">Стрелка</button></div>
+ <div class="group"><button id="undo" title="Отменить (⌘Z)" aria-label="Отменить" disabled>↶</button><button id="redo" title="Повторить (⇧⌘Z)" aria-label="Повторить" disabled>↷</button></div>
+ <button id="save" class="primary" disabled>Сохранить PNG…</button>
+ </div>
+ <div class="options-bar" role="group" aria-label="Параметры инструмента">
+ <span id="editHint" hidden>Выбери пометку, чтобы передвинуть, изменить или удалить её.</span>
+ <button id="deleteMark" title="Удалить выбранную пометку (Delete / Backspace)" hidden>Удалить</button>
  <label class="color-label" title="Цвет пометки"><input id="color" type="color" value="#ff423c" aria-label="Цвет пометки"></label>
- <label id="fontLabel" class="size-label" hidden>Шрифт
+ <span id="textFontSlot"><label id="fontLabel" class="size-label" hidden>Шрифт
   <select id="font">
    <option value='-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'>Системный</option>
    <option value="Arial, sans-serif">Arial</option>
@@ -20,25 +27,33 @@
    <option value='"Times New Roman", serif'>Times New Roman</option>
    <option value='"Courier New", monospace'>Courier New</option>
   </select>
- </label>
- <div id="textDecor" hidden>
+ </label></span>
+ <details class="tool-menu" id="textDecor" hidden><summary>Рамка и подложка</summary>
+ <div class="tool-panel">
   <label class="size-label"><input type="checkbox" id="textFrame">Рамка</label>
   <input type="color" id="frameColor" value="#202124" aria-label="Цвет рамки текста" hidden>
   <label class="size-label"><input type="checkbox" id="textFill">Подложка</label>
   <input type="color" id="fillColor" value="#ffffff" aria-label="Цвет подложки текста" hidden>
- </div>
+ </div></details>
  <div id="arrowOptions" hidden>
+ <details id="arrowStyleMenu" class="tool-menu"><summary>Стиль стрелки</summary>
+ <div class="tool-panel">
   <label class="size-label">Форма <select id="shape"><option value="straight">Прямая</option><option value="curve">Гибкая</option></select></label>
   <label class="size-label">Линия <select id="line"><option value="solid">Сплошная</option><option value="double">Двойная</option><option value="dots">Точки</option><option value="dashes">Штрихи</option></select></label>
   <label class="size-label">Наконечник <select id="head"><option value="open">Открытый</option><option value="filled">Закрашенный</option><option value="both">С двух сторон</option><option value="none">Без наконечника</option></select></label>
   <label class="size-label"><input id="arrowOutline" type="checkbox">Белая обводка</label>
+ </div></details>
+ <details id="bubbleMenu" class="tool-menu"><summary>Облачко</summary>
+ <div class="tool-panel">
   <label class="size-label"><input id="bubble" type="checkbox">Облачко с подписью</label>
+  <span id="bubbleFontSlot"></span>
+  <div id="captionSizeLabel" class="size-label" role="group" aria-label="Размер текста в облачке" hidden>
+   <label for="captionSize">Размер подписи</label><button id="captionSmaller" title="Уменьшить подпись" aria-label="Уменьшить подпись">А−</button><select id="captionSize"></select><button id="captionLarger" title="Увеличить подпись" aria-label="Увеличить подпись">А+</button>
+  </div>
   <label id="bubbleSideLabel" class="size-label" hidden>Положение <select id="bubbleSide"><option value="start">У основания</option><option value="end">У острия</option></select></label>
-  <label id="captionSizeLabel" class="size-label" hidden>Размер подписи <select id="captionSize"></select></label>
- </div>
+ </div></details></div>
  <label class="size-label"><span id="sizeLabel">Толщина</span><select id="size" aria-labelledby="sizeLabel"></select></label>
- <div class="group"><button id="undo" title="Отменить (⌘Z)" aria-label="Отменить" disabled>↶</button><button id="redo" title="Повторить (⇧⌘Z)" aria-label="Повторить" disabled>↷</button></div>
- <button id="save" class="primary" disabled>Сохранить PNG…</button>
+ </div>
 </header>
 <div id="fileTabs" role="tablist" aria-label="Открытые скриншоты" hidden></div>
 <input id="filePicker" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
@@ -50,7 +65,8 @@
   <button id="emptyOpen" class="primary">Выбрать файлы…</button>
   <button id="paste" class="plain">Вставить из буфера <kbd>⌘V</kbd></button>
  </section>
- <div id="pad" role="tabpanel" hidden><div id="sheet"><canvas id="canvas" aria-label="Скриншот с пометками"></canvas>
+ <div id="pad" role="tabpanel" hidden><div id="sheet"><canvas id="canvas" tabindex="-1" aria-label="Скриншот с пометками"></canvas>
+  <div id="selectionBox" hidden aria-hidden="true"></div>
   <div id="handles" hidden aria-label="Редактирование стрелки">
    <i id="guide1" aria-hidden="true"></i><i id="guide2" aria-hidden="true"></i>
    <button type="button" data-point="start" aria-label="Начало стрелки" title="Начало"></button>
@@ -58,11 +74,12 @@
    <button type="button" data-point="c1" aria-label="Первая точка изгиба" title="Потяни, чтобы изменить изгиб"></button>
    <button type="button" data-point="c2" aria-label="Вторая точка изгиба" title="Потяни, чтобы изменить изгиб"></button>
   </div>
-  <textarea id="entry" hidden spellcheck="false" wrap="off" aria-label="Текст на скриншоте"></textarea></div></div>
+  <div id="inputLayer"><textarea id="entry" hidden spellcheck="false" wrap="off" aria-label="Текст на скриншоте"></textarea></div></div></div>
 </main>
 <footer>
  <span id="status" role="status">Открой скриншот, чтобы начать.</span>
  <button id="zoom" hidden>Масштаб 100%</button>
+ <button id="help" aria-haspopup="dialog" aria-controls="helpPanel" title="Справка (?)">Справка</button>
  <details id="settings"><summary>Настройки…</summary>
   <section aria-label="Настройки">
    <fieldset id="appearance"><legend>Оформление</legend>
@@ -86,5 +103,17 @@
   </section>
  </details>
 </footer>
+<div id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+ <section class="help-card">
+  <div class="help-heading"><h2 id="helpTitle">Справка по «Метке»</h2><button id="closeHelp">Закрыть</button></div>
+  <dl>
+   <dt>Как подвигать пометку?</dt><dd>Включи «Правку» (<kbd>V</kbd>), щёлкни по пометке и потяни. У стрелки можно тянуть за концы, а у гибкой — ещё и за круглые точки изгиба.</dd>
+   <dt>Как удалить стрелку или облачко?</dt><dd>В «Правке» щёлкни по линии и нажми <kbd>⌫</kbd> или <kbd>Delete</kbd> — исчезнет вся стрелка. Щёлкни по самому облачку и нажми ту же клавишу — останется стрелка. Так же можно удалить отдельную надпись или штрих кисти. На сенсорном экране после выбора доступна кнопка удаления.</dd>
+   <dt>Как изменить подпись?</dt><dd>В «Правке» дважды щёлкни по облачку. Можно также выбрать стрелку с подписью и нажать <kbd>Enter</kbd>. Ещё раз <kbd>Enter</kbd> — применить, <kbd>Shift + Enter</kbd> — новая строка, <kbd>Esc</kbd> — отменить правку. Отдельную надпись можно открыть так же и применить через <kbd>⌘ / Ctrl + Enter</kbd>.</dd>
+   <dt>Где изменить вид стрелки?</dt><dd>Выбери стрелку. В «Стиле стрелки» меняются форма, линия, наконечник и обводка. В меню «Облачко» можно включить подпись, поменять её шрифт, размер и положение. Длинная фраза переносится автоматически.</dd>
+   <dt>Как вернуть удалённое и сохранить результат?</dt><dd><kbd>⌘Z</kbd> на Mac или <kbd>Ctrl + Z</kbd> вернёт пометку. <kbd>Esc</kbd> снимает выделение. «Сохранить PNG» выводит снимок без синих точек. Элементы можно редактировать, пока открыта вкладка.</dd>
+  </dl>
+ </section>
+</div>
 <div id="confirm" hidden><section role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle"><h2 id="confirmTitle">Закрыть вкладку?</h2><p>Пометки на этом скриншоте ещё не сохранены.</p><div><button id="stay">Остаться</button><button id="discard">Закрыть без сохранения</button></div></section></div>
 <script src="editor.js"></script></body></html>
