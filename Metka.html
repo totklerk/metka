@@ -238,8 +238,9 @@ header{display:block;padding:0}
 #recovery p{overflow-wrap:anywhere;margin-bottom:14px}
 #recovery div{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 /* Collage tools chrome is separate from the exported sheet. */
+#area.world{isolation:isolate}
 #layerPanel{position:absolute;z-index:16;top:12px;right:12px;width:min(282px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0003;line-height:normal}
-#layerPanel header{justify-content:space-between;padding:0 0 8px;gap:5px;margin-bottom:8px}
+#layerPanel header{display:flex;background:transparent;justify-content:space-between;padding:0 0 8px;gap:5px;margin-bottom:8px}
 .layer-heading{font-size:15px}
 #layerPanel button{padding:5px 7px;min-height:30px}
 .layer-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
