@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WWLv17k+eZ7fA841YiV9rz0jlff+hbuRuxTEmyzSklY=' 'wasm-unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite; style-src 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N8hqqouY0n0BGDTodJfb8HIgG9H2uJx/1aZ7VBF8wcg=' 'wasm-unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite; style-src 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Метка</title><link rel="icon" type="image/png" href="data:image/png;base64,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"><style>:root{color-scheme:light dark;--ui:#f9fafb;--surface:#fff;--ink:#202124;--sub:#5b6269;--line:#d9dcdf;--well:#e9ebed;--accent:#b63823;--btn:#f3f4f5;--sel:#303238;--sel-ink:#fff}
 :root[data-theme=dark]{color-scheme:dark;--ui:#26272b;--surface:#303136;--ink:#f5f5f6;--sub:#c3c6cb;--line:#47494f;--well:#191a1d;--accent:#ed8c73;--btn:#35373c;--sel:#e4e5e8;--sel-ink:#25262a}
 :root[data-theme=light]{color-scheme:light}
@@ -587,6 +587,58 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
 }
 @media(max-height:495px) and (max-width:500px){.coBody{flex-direction:column}.coActions{grid-template-columns:repeat(4,1fr)}.coSide{width:auto;max-height:100px}}
 
+/* Layer clipboard */
+#layerPanel .layer-heading{margin-right:auto}
+#layerPanel #layerAdd{font-size:12px}
+#layerPanel #layerClose{font-size:19px;line-height:1;padding:2px 8px}
+.layer-clip{display:grid;gap:5px}
+#layerRegionActions:not([hidden]){margin-bottom:6px}
+#layerPanel .layer-clip button,#layerContext{display:flex;align-items:center;gap:8px;min-height:35px;padding:6px 10px;font-size:13px;font-weight:500}
+.layer-clip svg,#layerContext svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.layer-clip kbd,#layerContext small{margin-left:auto;font-size:11px;opacity:.8}
+#layerClipInfo{line-height:1.4;font-size:12px;color:var(--sub);overflow-wrap:anywhere;padding:2px 1px 0}
+#layerClipInfo:empty{display:none}
+#layerClipInfo[data-notice]{color:var(--ink)}
+#layerOrder{margin-top:9px;flex-wrap:nowrap}
+#layerOrder button{flex:1;font-size:12px;padding-inline:4px}
+#layerPanel #layerList{overflow:auto;max-height:clamp(100px,27vh,270px);overscroll-behavior:contain}
+#layerPanel #layerList:empty{margin:0}
+#layerList .layer-select img{background:conic-gradient(#bac2ce 25%,#fff 0 50%,#bac2ce 0 75%,#fff 0) 0 0/10px 10px}
+#layerPanel .layer-select{justify-content:flex-start;overflow:hidden}
+#layerContext{position:fixed;z-index:2000;box-shadow:0 5px 24px #0c152b40;padding:10px 13px;max-width:calc(100vw - 12px);border-radius:9px}
+#layerContext small{color:var(--sub)}
+#layerContext:focus{outline:2px solid #5793ee;outline-offset:1px}
+#coCopy{font-weight:600}
+@media(max-width:760px){.coNote{display:none}.coFoot{justify-content:flex-end}}
+@media(max-width:640px){
+ #layerPanel{top:auto;bottom:48px;right:10px;max-height:min(65%,360px)}
+ #layerPanel .layer-clip button{min-height:38px}
+ #layerPanel #layerList{max-height:116px}
+ .layer-clip kbd{display:none}
+ .coFoot{display:grid;grid-template-columns:auto 1.2fr 1fr 1.25fr;gap:5px}
+ .coFoot button,.coFoot #coApply{padding-inline:6px;min-height:40px}
+}
+@media(max-width:430px){
+ #cutDialog .coFoot button{gap:3px;font-size:12px;padding-inline:4px}
+ #cutDialog .coFoot svg{width:15px;height:15px}
+ #cutDialog .coFoot #coApply svg,#cutDialog .coFoot #coLayer svg{display:none}
+}
+@media(max-width:355px){#cutDialog .coFoot svg{display:none}#cutDialog .coFoot button{font-size:11px}.coFoot{padding-inline:7px;gap:3px}}
+
+@media(max-width:370px){
+ .coView{gap:1px;padding-inline:5px}.coView i{margin-inline:1px}
+ .coView .coCheck{font-size:11px;gap:4px;white-space:nowrap}
+ .coView #coFit{width:44px}
+}
+@media(max-width:640px) and (max-height:660px){
+ #layerPanel{max-height:min(340px,calc(100% - 60px));padding:8px}
+ #layerPanel header{padding-bottom:4px;margin-bottom:5px}
+ #layerPanel .layer-clip button{min-height:33px}
+ #layerPanel .layer-base{display:none}
+ #layerPanel .layer-clip{gap:3px}
+}
+
+
 </style>
 </head>
 <body>
@@ -631,6 +683,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
      <button type="button" id="redo" disabled>Повторить<kbd data-combo="Shift+Z"></kbd></button>
      <hr>
      <button type="button" data-trigger="boardPaste">Вставить из буфера</button>
+     <button type="button" data-trigger="layerCopy" data-sheet>Копировать слой</button>
      <button type="button" data-trigger="layerPaste" data-sheet>Вставить как слой</button>
      <hr>
      <button type="button" data-trigger="cutObject">Выделить объект<kbd>O</kbd></button>
@@ -723,14 +776,20 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
 <input id="layerPicker" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" multiple hidden>
 <main id="area" class="world">
  <aside id="layerPanel" aria-label="Слои текущего листа" hidden>
-  <header><strong class="layer-heading">Слои</strong><button id="layerClose" type="button" aria-label="Свернуть слои" title="Свернуть слои">×</button></header>
+  <header><strong class="layer-heading">Слои</strong><button id="layerAdd" type="button" title="Добавить слой из файла">+ Из файла…</button><button id="layerClose" type="button" aria-label="Свернуть слои" title="Свернуть слои">×</button></header>
   <div class="layer-actions" id="layerRegionActions" hidden><button id="layerRegion" class="primary" type="button">Область в слой</button></div>
-  <div class="layer-actions"><button id="layerPaste" class="primary" type="button">Вставить на лист</button><button id="layerAdd" type="button">Из файла…</button></div>
-  <div class="layer-actions"><button id="layerUp" type="button" title="Поднять слой">↑ Выше</button><button id="layerDown" type="button" title="Опустить слой">↓ Ниже</button><button id="layerRemove" type="button">Удалить</button></div>
+  <div class="layer-clip">
+   <button type="button" id="layerCopy" aria-describedby="layerClipInfo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg><span>Копировать слой</span><kbd data-combo="C"></kbd></button>
+   <button type="button" id="layerPaste" title="Вставить изображение из буфера на текущий лист отдельным слоем"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 14h6m-3-3v6"/></svg><span>Вставить как слой</span><kbd data-combo="V"></kbd></button>
+   <div id="layerClipInfo" role="status" aria-live="polite"></div>
+   <button type="button" id="pasteCached" hidden>Вставить копию из «Метки»</button>
+  </div>
+  <ul id="layerList" aria-label="Изображения сверху вниз"></ul><p id="layerEmpty">Добавь изображение из файла или вставь его из буфера.</p>
+  <div class="layer-actions" id="layerOrder"><button id="layerUp" type="button" title="Поднять слой">↑ Выше</button><button id="layerDown" type="button" title="Опустить слой">↓ Ниже</button><button id="layerRemove" type="button">Удалить</button></div>
   <label class="layer-aspect" title="Снимай галочку, чтобы менять ширину и высоту отдельно. Shift меняет режим на время перетаскивания."><input id="layerAspect" type="checkbox" checked disabled>Сохранять пропорции</label>
-  <ul id="layerList" aria-label="Изображения сверху вниз"></ul><p id="layerEmpty">Добавь изображение поверх фона.</p>
   <p class="layer-base">🔒 Фон листа закреплён</p>
  </aside>
+ <button type="button" id="layerContext" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg><span>Копировать слой</span><small></small></button>
  <div id="worldGrid" aria-hidden="true"></div>
  <nav id="boardBar" aria-label="Масштаб холста" hidden>
   <button id="boardFit" type="button" title="Показать все листы" aria-label="Показать все листы">Показать всё</button>
@@ -795,13 +854,14 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
  <section class="help-card">
   <div class="help-heading"><h2 id="helpTitle">Справка по «Метке»</h2><button id="closeHelp">Закрыть</button></div>
   <dl>
-   <dt>Как удалить фон или отделить объект?</dt><dd>Открой снимок, нажми «Выделить объект» (<kbd>O</kbd>) и кликни по предмету. В режиме «Без фона» видна прозрачность. «Вернуть» и «Стереть» исправляют край кистью. «По цвету» подходит для плоских рисунков. На однотонном фоне включи «Это цвет фона» и нажми на фон. Для увеличения используй колесо мыши или «+». «Убрать фон» создаёт новый лист, «В слой» помещает копию объекта поверх исходника. Скачай PNG, чтобы сохранить прозрачность. Автовыделение работает локально с помощью Google MediaPipe Magic Touch. Нужен современный браузер с WebGL 2. При первом выборе объекта в режиме «Авто» браузер загружает модуль с jsDelivr и Google. Изображение остаётся в браузере. Для «По цвету» и кистей интернет не нужен.</dd>
+   <dt>Как выделить и скопировать объект?</dt><dd>Открой «Выделить объект» (<kbd>O</kbd>). Нажми на предмет, чтобы увидеть контур. «Вернуть» и «Стереть» уточняют выделение. «Скопировать» помещает объект в буфер как прозрачный PNG, «В слой» добавляет его на текущий лист. «Убрать фон» оставляет только выделенное на новом листе. Исходник сохраняется. Для автоматического выделения браузер загружает модуль Google MediaPipe Magic Touch с jsDelivr и Google. Фото обрабатывается на устройстве. Для однотонного фона выбери «По цвету» и «Это цвет фона».</dd>
    <dt>Как пользоваться холстом?</dt><dd>Вставь снимки по ⌘V / Ctrl+V, выбери снимок кликом и рисуй на нём. Чтобы двигать целый лист, тяни за его название. Чтобы изменить размер, выбери лист и потяни за синий нижний угол. Пропорции и исходное разрешение PNG сохраняются. Для перемещения по холсту держи пробел и тяни, либо используй прокрутку; масштаб меняется кнопками +/− или жестом на трекпаде. Сохрани проект, чтобы продолжить работу позже.</dd>
    <dt>Как подвигать пометку?</dt><dd>Включи «Выбор» (<kbd>V</kbd>), щёлкни по пометке и потяни. У стрелки можно тянуть за концы, а у гибкой — ещё и за круглые точки изгиба.</dd>
    <dt>Как удалить стрелку или облачко?</dt><dd>В режиме «Выбор» щёлкни по линии и нажми <kbd>⌫</kbd> или <kbd>Delete</kbd> — исчезнет вся стрелка. Щёлкни по самому облачку и нажми ту же клавишу — останется стрелка. Так же можно удалить отдельную надпись или штрих кисти. На сенсорном экране после выбора доступна кнопка удаления.</dd>
    <dt>Как изменить подпись?</dt><dd>В режиме «Выбор» дважды щёлкни по облачку. Можно также выбрать стрелку с подписью и нажать <kbd>Enter</kbd>. Ещё раз <kbd>Enter</kbd> — применить, <kbd>Shift + Enter</kbd> — новая строка, <kbd>Esc</kbd> — отменить правку. Отдельную надпись можно открыть так же и применить через <kbd>⌘ / Ctrl + Enter</kbd>.</dd>
-   <dt>Как собрать коллаж?</dt><dd>Открой «Слои» на нужном листе и нажми «Вставить на лист» или «Из файла…». Картинки можно двигать и менять за угол. Сними галочку «Сохранять пропорции», чтобы менять ширину и высоту отдельно. Переставляй строки или используй «Выше» и «Ниже». Клик по слою не меняет порядок. В PNG и PDF слои объединяются, а в проекте .metka остаются отдельными. Обычная вставка по <kbd>⌘V</kbd> добавляет отдельный лист, как раньше.</dd>
-   <dt>Как превратить область в слой?</dt><dd>Выдели прямоугольник клавишей <kbd>M</kbd>, затем нажми «Слои» → «Область в слой». Существующую заливку можно также выделить инструментом «Выбор» (<kbd>V</kbd>) и превратить в слой без дубликата. Команда «Вставить на лист» по-прежнему берёт картинку из буфера.</dd>
+   <dt>Как перенести слой на другой лист?</dt><dd>Открой «Слои», выбери строку и нажми «Копировать слой». Перейди на другой лист и нажми «Вставить как слой». Копируется только выбранный слой в исходном разрешении. Если он больше листа, «Метка» впишет его в лист и сохранит все пиксели. В режиме слоёв работают ⌘C и ⌘V на Mac или Ctrl+C и Ctrl+V. В других режимах обычная вставка создаёт лист.</dd>
+   <dt>Как собрать коллаж?</dt><dd>Открой «Слои» на нужном листе и нажми «Вставить как слой» или «Из файла…». Картинки можно двигать и менять за угол. Сними галочку «Сохранять пропорции», чтобы менять ширину и высоту отдельно. Переставляй строки или используй «Выше» и «Ниже». Клик по слою не меняет порядок. В PNG и PDF слои объединяются, а в проекте .metka остаются отдельными.</dd>
+   <dt>Как превратить область в слой?</dt><dd>Выдели прямоугольник клавишей <kbd>M</kbd>, затем нажми «Слои» → «Область в слой». Существующую заливку можно также выделить инструментом «Выбор» (<kbd>V</kbd>) и превратить в слой без дубликата.</dd>
    <dt>Как взять цвет со скриншота?</dt><dd>Включи «Пипетку» (<kbd>I</kbd>) и нажимай на разные точки снимка. Рядом с образцом появится HEX-код цвета. Нажми на код, чтобы скопировать его. Пипетка останется активной. Выбери другой инструмент или нажми <kbd>Esc</kbd>, чтобы вернуться к предыдущему. Выбранный цвет сохранится.</dd>
    <dt>Как закрасить область цветом со скриншота?</dt><dd>На нужном листе включи «Область» (<kbd>M</kbd>) и выдели прямоугольник. Нажми <kbd>I</kbd> и возьми цвет на этом или другом листе. Чтобы поменять заливку, нажми на другой цвет. Первое нажатие <kbd>Esc</kbd> выключает пипетку, второе снимает выделение; <kbd>⌘ / Ctrl + Z</kbd> отменяет заливку.</dd>
    <dt>Где менять настройки инструмента?</dt><dd>При выборе кисти, текста или стрелки рядом с цветом появляются настройки. На узком экране настройки текста и стрелки открываются автоматически. Чтобы открыть их снова, нажми на размер в пикселях или на выбранный инструмент.</dd>
@@ -810,7 +870,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
   </dl>
  </section>
 </div>
-<dialog id="cutDialog" aria-labelledby="coTitle"><div class="coBox"><div class="coHead"><h2 id="coTitle">Выделить объект</h2><button type="button" id="coUndo" aria-label="Отменить" title="Отменить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11c4 0 6 2.5 6 7"/></svg></button><button type="button" id="coRedo" aria-label="Повторить" title="Повторить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10c-4 0-6 2.5-6 7"/></svg></button><i></i><button type="button" id="coClose" aria-label="Закрыть (Esc)" title="Закрыть (Esc)" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="coBody"><div class="coWork"><div id="coStage"><div id="coPic"><canvas id="coImage" aria-label="Нажми на предмет, который хочешь оставить"></canvas><div id="coRing" hidden></div></div></div><div class="coView"><button type="button" id="coLess" aria-label="Отдалить" title="Отдалить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="coFit" title="Вписать в окно" type="button">100%</button><button type="button" id="coMore" aria-label="Приблизить" title="Приблизить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><i></i><button type="button" id="coMove" aria-label="Переместить изображение" title="Переместить изображение" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20m-7-7-3-3-3 3m6 14-3 3-3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg></button><label class="coCheck"><input id="coClean" type="checkbox">Без фона</label></div></div><div class="coSide"><div class="coActions"><button type="button" id="coAuto" aria-label="Выбрать объект по клику" title="Выбрать объект по клику" data-mode="auto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M18 2v6m-3-3h6M9 9l10 4-4.7 1.3L13 19z"/></svg><span>Авто</span></button><button type="button" id="coColor" aria-label="Выбрать область похожего цвета" title="Выбрать область похожего цвета" data-mode="color"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 4 9 9m-5-6-6 6a2 2 0 0 0 0 3l5 5a2 2 0 0 0 3 0l7-7-8-8M3 13h14m4 3c-5 6 3 6 0 0z"/></svg><span>По цвету</span></button><button type="button" id="coAdd" aria-label="Вернуть часть объекта кистью" title="Вернуть часть объекта кистью" data-mode="add"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8V2M1 5h6M6 14l4 4M6 14l11-11a2 2 0 0 1 4 4L10 18c-1 3-3 3-8 3 2-2 0-5 4-7z"/></svg><span>Вернуть</span></button><button type="button" id="coErase" aria-label="Стереть лишнее кистью" title="Стереть лишнее кистью" data-mode="erase"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 10H9l-6-6a2 2 0 0 1 1-3zM8 9l8 8m-4 4h9"/></svg><span>Стереть</span></button></div><div id="coSlide" hidden><label for="coWidth" id="coLabel">Кисть</label><input id="coWidth" type="range" min="1" max="160" value="30"><output id="coVal" for="coWidth"></output></div><label class="coCheck" id="coFlipBox" hidden><input id="coFlip" type="checkbox">Это цвет фона</label><div id="coTip" aria-live="polite"></div><div class="coFootNote">Снимок обрабатывается на этом устройстве.</div></div></div><div class="coFoot"><div class="coNote">Результат появится на новом листе.<br>Исходник останется на доске.</div><button type="button" id="coSave" aria-label="Скачать прозрачный PNG" title="Скачать прозрачный PNG" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>PNG</span></button><button type="button" id="coLayer" aria-label="Скопировать объект в новый слой" title="Скопировать объект в новый слой" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>В слой</span></button><button type="button" id="coApply" aria-label="Убрать фон на копии и открыть её на новом листе" title="Убрать фон на копии и открыть её на новом листе" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg><span>Убрать фон</span></button></div></div></dialog>
+<dialog id="cutDialog" aria-labelledby="coTitle"><div class="coBox"><div class="coHead"><h2 id="coTitle">Выделить объект</h2><button type="button" id="coUndo" aria-label="Отменить" title="Отменить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11c4 0 6 2.5 6 7"/></svg></button><button type="button" id="coRedo" aria-label="Повторить" title="Повторить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10c-4 0-6 2.5-6 7"/></svg></button><i></i><button type="button" id="coClose" aria-label="Закрыть (Esc)" title="Закрыть (Esc)" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="coBody"><div class="coWork"><div id="coStage"><div id="coPic"><canvas id="coImage" aria-label="Нажми на предмет, который хочешь оставить"></canvas><div id="coRing" hidden></div></div></div><div class="coView"><button type="button" id="coLess" aria-label="Отдалить" title="Отдалить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="coFit" title="Вписать в окно" type="button">100%</button><button type="button" id="coMore" aria-label="Приблизить" title="Приблизить" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><i></i><button type="button" id="coMove" aria-label="Переместить изображение" title="Переместить изображение" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20m-7-7-3-3-3 3m6 14-3 3-3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg></button><label class="coCheck"><input id="coClean" type="checkbox">Просмотр без фона</label></div></div><div class="coSide"><div class="coActions"><button type="button" id="coAuto" aria-label="Выделить" title="Нажми на объект, чтобы выделить его по контуру" data-mode="auto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M18 2v6m-3-3h6M9 9l10 4-4.7 1.3L13 19z"/></svg><span>Выделить</span></button><button type="button" id="coColor" aria-label="Выбрать область похожего цвета" title="Выбрать область похожего цвета" data-mode="color"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 4 9 9m-5-6-6 6a2 2 0 0 0 0 3l5 5a2 2 0 0 0 3 0l7-7-8-8M3 13h14m4 3c-5 6 3 6 0 0z"/></svg><span>По цвету</span></button><button type="button" id="coAdd" aria-label="Вернуть часть объекта кистью" title="Вернуть часть объекта кистью" data-mode="add"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8V2M1 5h6M6 14l4 4M6 14l11-11a2 2 0 0 1 4 4L10 18c-1 3-3 3-8 3 2-2 0-5 4-7z"/></svg><span>Вернуть</span></button><button type="button" id="coErase" aria-label="Стереть лишнее кистью" title="Стереть лишнее кистью" data-mode="erase"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 10H9l-6-6a2 2 0 0 1 1-3zM8 9l8 8m-4 4h9"/></svg><span>Стереть</span></button></div><div id="coSlide" hidden><label for="coWidth" id="coLabel">Кисть</label><input id="coWidth" type="range" min="1" max="160" value="30"><output id="coVal" for="coWidth"></output></div><label class="coCheck" id="coFlipBox" hidden><input id="coFlip" type="checkbox">Это цвет фона</label><div id="coTip" aria-live="polite"></div><div class="coFootNote">Снимок обрабатывается на этом устройстве.</div></div></div><div class="coFoot"><div class="coNote">«Убрать фон» создаст новый лист.<br>Оригинал останется на доске.</div><button type="button" id="coSave" aria-label="Скачать прозрачный PNG" title="Скачать прозрачный PNG" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>PNG</span></button><button type="button" id="coCopy" aria-label="Скопировать" title="Скопировать выделенный объект без фона в буфер обмена" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg><span>Скопировать</span></button><button type="button" id="coLayer" aria-label="В слой" title="Создать слой с выделенным объектом на текущем листе" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>В слой</span></button><button type="button" id="coApply" aria-label="Убрать фон" title="Убрать фон на копии и открыть её на новом листе" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg><span>Убрать фон</span></button></div></div></dialog>
 <dialog id="webExport" aria-labelledby="webExportTitle">
  <div class="web-export-heading"><h2 id="webExportTitle">Сохранить для веба</h2><button id="webExportClose" type="button" aria-label="Закрыть экспорт">×</button></div>
  <div class="web-export-grid">
@@ -2040,6 +2100,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
   function activate(file) {
     if (file === active) return;
     endLayerGesture(false);layerSelected=null;layerPasteTarget=null;
+    hideLayerPopup();clipNotice='';$('pasteCached').hidden=true;
     region=null;
     if (active) {
       captionResize=null;
@@ -2177,7 +2238,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
     if(images.length){
       finishText(true);
       const batch=images.map(f=>new File([f],'Скриншот',{type:f.type}));
-      if(layerPasteTarget===active && active){const target=layerPasteTarget;layerPasteTarget=null;addLayers(batch,target);}
+      if(active&&(layerPasteTarget===active||(!layerPanel.hidden&&tool==='layer'&&!pickingColor))){layerPasteTarget=null;$('pasteCached').hidden=true;clipStatus('');addLayers(batch,active,true);}
       else loadBatch(batch);
     }else if(bridge)send('paste');else say('В буфере нет изображения. Скопируй снимок, затем нажми ⌘V или Ctrl+V.');
   });
@@ -2278,6 +2339,9 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       e.preventDefault();if(e.code==='KeyS'&&!e.shiftKey)$('saveProject').click();else action(e.code==='KeyS'?'save':'open');return;
     }
     if(e.target===entry || e.target.tagName==='SELECT' || e.target.tagName==='INPUT')return;
+    if(cmd&&!e.altKey&&!e.shiftKey&&e.code==='KeyC'&&tool==='layer'&&!layerPanel.hidden&&!pickingColor&&chosenLayer()&&!e.target.isContentEditable&&!window.getSelection()?.toString()){
+      e.preventDefault();if(!e.repeat)$('layerCopy').click();return;
+    }
     if(tool==='layer' && active && !cmd && !e.altKey && !layerGesture && !gesture && !settings.open && !toolMenus.some(menu=>menu.open)){
       const selected=chosenLayer(), direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
       if(selected&&!selected.locked&&!selected.hidden&&direction){
@@ -2514,6 +2578,108 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
   const assetPixels=asset=>{const im=decodedLayers.get(asset)?.image;return im?im.naturalWidth*im.naturalHeight:0;};
   const currentPixels=()=>files.reduce((n,f)=>n+f.image.naturalWidth*f.image.naturalHeight+imageLayers(boardMarks(f)).reduce((p,m)=>p+assetPixels(m.asset),0),0);
   const currentLayerBytes=()=>files.reduce((n,f)=>n+imageLayers(boardMarks(f)).reduce((p,m)=>p+m.asset.src.length,0),0);
+
+  // Clipboard payloads are made from the source image or the final masked PNG.
+  // The panel thumbnail, selection outline and board decorations never enter them.
+  let lastClip=null,copyPending=false,clipNotice='',noticeTimer,clipTarget=null;
+  function sourceInfo(m){
+    const im=m&&decodedLayers.get(m.asset)?.image;
+    if(!im)return null;
+    const fill=im.naturalWidth===1&&im.naturalHeight===1&&m.name==='Заливка';
+    const w=fill?Math.max(1,Math.round(m.asset.fillWidth||m.w)):im.naturalWidth;
+    const h=fill?Math.max(1,Math.round(m.asset.fillHeight||m.h)):im.naturalHeight;
+    return {im,w,h,fill};
+  }
+  function pngBlob(cv){
+    return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('PNG')),'image/png'));
+  }
+  async function originalPng(m,source){
+    const {im,w,h,fill}=source;
+    if(w*h>maxPixels||w>maxSides||h>maxSides)throw Error('size');
+    if(!fill&&m.asset.src.startsWith('data:image/png;base64,')){
+      const bytes=atob(m.asset.src.slice(m.asset.src.indexOf(',')+1));
+      const data=new Uint8Array(bytes.length);
+      for(let i=0;i<data.length;i++)data[i]=bytes.charCodeAt(i);
+      return new Blob([data],{type:'image/png'});
+    }
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    try{cv.getContext('2d').drawImage(im,0,0,w,h);return await pngBlob(cv)}
+    finally{cv.width=cv.height=1}
+  }
+  function showClipInfo(){
+    const m=chosenLayer(),s=sourceInfo(m),info=$('layerClipInfo');
+    const copy=$('layerCopy'),paste=$('layerPaste');
+    copy.disabled=!s||copyPending||!active||busy;
+    paste.disabled=!active||busy||copyPending;
+    copy.classList.toggle('primary',!!s);
+    paste.classList.toggle('primary',!s);
+    copy.title=s?'Только выбранный слой без фона листа · '+s.w+' × '+s.h+' px':'Сначала выбери слой в списке';
+    copy.querySelector('kbd').hidden=paste.querySelector('kbd').hidden=tool!=='layer'||pickingColor;
+    if(lastClip?.localOnly)paste.querySelector('kbd').hidden=true;
+    info.toggleAttribute('data-notice',!!clipNotice);
+    const desc=s?'Только слой · PNG · '+s.w+' × '+s.h+' px':imageLayers(marks()).length?'Выбери слой в списке для копирования.':'';
+    const msg=clipNotice||(lastClip?.localOnly?'Копия доступна только в этой вкладке. Нажми «Вставить как слой».':desc);
+    if(info.textContent!==msg)info.textContent=msg;
+  }
+  function clipStatus(msg,ms=4400){
+    clearTimeout(noticeTimer);clipNotice=msg;showClipInfo();
+    if(msg){say(msg);noticeTimer=setTimeout(()=>{clipNotice='';showClipInfo()},ms)}
+  }
+  async function writePng(png,name,w,h,asset=null){
+    // Safari needs write() in this user gesture, before waiting for PNG encoding.
+    copyPending=true;showClipInfo();
+    try{
+      let write;
+      try{write=navigator.clipboard.write([new ClipboardItem({'image/png':png})]).then(()=>true,()=>false)}
+      catch(_){write=false}
+      const [blob,ok]=await Promise.all([png,write]);
+      lastClip={blob,name,w,h,localOnly:!ok,source:asset&&!asset.fillWidth?asset:null};
+      $('pasteCached').hidden=true;
+      return ok;
+    }finally{copyPending=false;showClipInfo()}
+  }
+  async function copyLayer(){
+    const m=chosenLayer(),s=sourceInfo(m);
+    if(!s||copyPending||busy||layerGesture||gesture||!active)return;
+    try{
+      const ok=await writePng(originalPng(m,s),m.name,s.w,s.h,s.fill?null:m.asset);
+      clipStatus(ok?'Слой скопирован · '+s.w+' × '+s.h+' px. На другом листе нажми «Вставить как слой».':'Браузер запретил копирование. Копия есть в «Метке». Нажми «Вставить как слой».');
+    }catch(_){clipStatus('Не удалось подготовить PNG этого слоя.')}
+  }
+  $('layerCopy').onclick=copyLayer;
+  // The browser would otherwise offer to copy the composite or the 48 px thumbnail.
+  const layerPopup=$('layerContext');
+  function hideLayerPopup(){layerPopup.hidden=true;clipTarget=null;}
+  function offerLayer(e,m){
+    if(!m||busy||gesture||layerGesture||copyPending||!active||!sourceInfo(m))return;
+    e.preventDefault();closeMenus();selectImageLayer(m.id);
+    clipTarget={sheet:active,id:m.id};
+    const s=sourceInfo(m);
+    layerPopup.querySelector('small').textContent=s.w+' × '+s.h+' px';
+    layerPopup.hidden=false;
+    const r=e.target.getBoundingClientRect();
+    layerPopup.style.left=clamp(e.clientX||r.left,6,innerWidth-layerPopup.offsetWidth-6)+'px';
+    layerPopup.style.top=clamp(e.clientY||r.top,6,innerHeight-layerPopup.offsetHeight-6)+'px';
+    layerPopup.focus({preventScroll:true});
+  }
+  layerList.addEventListener('contextmenu',e=>{
+    const row=e.target.closest('.layer-select')?.closest('[data-layer-id]');
+    if(row)offerLayer(e,marks()[layerIndex(row.dataset.layerId)]);
+  });
+  canvas.addEventListener('contextmenu',e=>{
+    if(tool!=='layer'||pickingColor||layerPanel.hidden)return;
+    const p=at(e),m=chosenLayer();
+    offerLayer(e,m&&!m.hidden&&insideBox(p,m)?m:layerAt(p));
+  });
+  layerPopup.onclick=()=>{
+    const target=clipTarget;hideLayerPopup();
+    if(target?.sheet===active&&target.id===layerSelected)copyLayer();
+  };
+  layerPopup.onblur=hideLayerPopup;
+  layerPopup.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();hideLayerPopup();$('layerCopy').focus({preventScroll:true})}};
+  document.addEventListener('pointerdown',e=>{if(clipTarget&&!layerPopup.contains(e.target))hideLayerPopup()},true);
+  window.addEventListener('resize',hideLayerPopup);
+  window.addEventListener('scroll',e=>{if(clipTarget&&!layerPopup.contains(e.target))hideLayerPopup()},true);
   async function decodeLayer(asset){
     const image=await readImage(asset.src);
     decodedLayers.set(asset,{image});
@@ -2567,6 +2733,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
     $('layerDown').disabled=!m||i<=0;
     $('layerRemove').disabled=!m||m.locked;
     $('layerAspect').disabled=!m||m.locked||m.hidden;
+    showClipInfo();
   }
   let shownLayerRows=null, shownLayerSelection=null;
   function showLayers(){
@@ -2616,6 +2783,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
   function selectImageLayer(id, focus=false){
     if(layerGesture||gesture||!active)return;
     if(tool!=='layer')choose('layer');
+    if(id!==layerSelected)clipNotice='';
     layerSelected=id;
     drawLayerFocus();showLayers();
     if(focus)[...layerList.children].find(row=>row.dataset.layerId===id)?.querySelector('.layer-select')?.focus({preventScroll:true});
@@ -2687,7 +2855,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       const {id,...change}=g.preview;updateLayer(id,change);
     }else refresh();
   }
-  async function addLayers(inputs,target){
+  async function addLayers(inputs,target,fromClipboard=false){
     if(!target||active!==target||!inputs.length)return;
     const batch=Array.from(inputs), queued=importQueue;
     const work=queued.then(async()=>{
@@ -2701,7 +2869,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
           if(pixels+area>boardPixels)throw Error('limit');
           pixels+=area;bytes+=asset.src.length;
           const W=target.image.naturalWidth,H=target.image.naturalHeight;
-          const q=Math.min(1,W*.72/im.naturalWidth,H*.72/im.naturalHeight);
+          const q=Math.min(1,W*(fromClipboard?1:.72)/im.naturalWidth,H*(fromClipboard?1:.72)/im.naturalHeight);
           const w=im.naturalWidth*q,h=im.naturalHeight*q,n=(imageLayers(boardMarks(target)).length+added.length)%5;
           const name=(item.name&&item.name!=='Скриншот'?item.name:'Изображение '+(imageLayers(boardMarks(target)).length+added.length+1)).slice(0,140);
           added.push({kind:'imageLayer',id:crypto.randomUUID(),name,asset,w,h,x:clamp((W-w)/2+n*12,0,W-w),y:clamp((H-h)/2+n*12,0,H-h),locked:false,hidden:false});
@@ -2711,8 +2879,10 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       if(added.length){
         endLayerGesture(false);choose('layer');layerSelected=added.at(-1).id;
         commit([...marks(),...added]);
-        say(failed?'Часть изображений не добавилась: формат, размер или лимит.':'Добавлено слоёв: '+added.length+'. Потяни картинку, чтобы переместить.');
-      }else say('Не удалось добавить изображение. Проверь формат, размер и число слоёв.');
+        if(fromClipboard)$('pasteCached').hidden=true;
+        if(fromClipboard&&!failed){const im=decodedLayers.get(added.at(-1).asset).image;clipStatus('Вставлено отдельным слоем · '+im.naturalWidth+' × '+im.naturalHeight+' px.')}
+        else say(failed?'Часть изображений не добавилась: формат, размер или лимит.':'Добавлено слоёв: '+added.length+'. Потяни картинку, чтобы переместить.');
+      }else if(fromClipboard&&batch[0]?.size>layerBytes&&lastClip?.source){$('pasteCached').hidden=false;clipStatus('PNG больше 16 МБ. Можно вставить сохранённый исходник слоя.');}else clipStatus('Слой не добавлен. Проверь формат или лимиты (16 МБ на слой, до 32 слоёв).');
     }).catch(()=>say('Не удалось добавить слои.'));
     importQueue=work;
     return work;
@@ -2736,7 +2906,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
     const src=cv.toDataURL('image/png');
     cv.width=cv.height=1;
     if(!raster.test(src))throw Error('image');
-    return {src};
+    return fill?{src,fillWidth:Math.round(w),fillHeight:Math.round(h)}:{src};
   }
   $('layerRegion').onclick=()=>{
     const target=regionLayerTarget(),file=active;
@@ -2764,20 +2934,41 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       say(fill?'Заливка стала отдельным слоем.':'Выделенная область скопирована в отдельный слой.');
     }).catch(()=>say('Не удалось создать слой. Попробуй выделить область поменьше.'));
   };
+  function pasteCachedLayer(){
+    if(!lastClip||!active||busy||copyPending)return;
+    const {blob,name,source}=lastClip;
+    layerPasteTarget=null;$('pasteCached').hidden=true;clipStatus('');
+    if(source&&blob.size>layerBytes){
+      const meta=source.src.slice(5,source.src.indexOf(';')),raw=atob(source.src.slice(source.src.indexOf(',')+1));
+      const bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      addLayers([new File([bytes],name,{type:meta})],active,true);
+    }else addLayers([new File([blob],name,{type:'image/png'})],active,true);
+  }
+  $('pasteCached').onclick=pasteCachedLayer;
   $('layerPaste').onclick=async()=>{
-    const target=active;if(!target)return;
-    layerPasteTarget=target;
+    const target=active;if(!target||busy||copyPending)return;
+    if(lastClip?.localOnly){pasteCachedLayer();return}
+    layerPasteTarget=target;$('pasteCached').hidden=true;
     try{
       const batch=[];
       for(const item of await navigator.clipboard.read()){
-        const type=item.types.find(t=>t.startsWith('image/'));
+        const type=item.types.includes('image/png')?'image/png':item.types.find(t=>t.startsWith('image/'));
         if(type)batch.push(new File([await item.getType(type)],'Скриншот',{type}));
       }
-      if(layerPasteTarget!==target)return;
-      if(!batch.length){layerPasteTarget=null;say('В буфере нет изображения.');return;}
-      layerPasteTarget=null;await addLayers(batch,target);
-    }catch(_){if(layerPasteTarget===target){canvas.focus({preventScroll:true});say('Нажми ⌘V / Ctrl+V: следующий снимок вставится на этот лист. Esc — отмена.');}}
+      if(layerPasteTarget!==target||active!==target)return;
+      layerPasteTarget=null;
+      if(!batch.length){clipStatus('В буфере нет изображения. Сначала скопируй слой.');return}
+      clipStatus('');await addLayers(batch,target,true);
+    }catch(_){
+      if(layerPasteTarget!==target||active!==target)return;
+      if(layerPanel.hidden)choose('layer');
+      $('pasteCached').hidden=!lastClip;
+      canvas.focus({preventScroll:true});
+      clipStatus('Браузер не дал прочитать буфер. Нажми '+(keysMac?'⌘V':'Ctrl+V')+', чтобы вставить слой.',9000);
+    }
   };
+
   $('layerUp').onclick=()=>moveLayerOrder(1);$('layerDown').onclick=()=>moveLayerOrder(-1);$('layerRemove').onclick=removeLayer;
   layerGrip.onpointerdown=e=>{if(e.button===0){e.stopPropagation();beginLayerGesture(e,chosenLayer(),true);}};
 
@@ -3006,7 +3197,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
         if(typeof m.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(m.id)||typeof m.name!=='string'||
            !vec(m)||m.x<0||m.y<0||!finite(m.w,maxSides)||!finite(m.h,maxSides)||m.w<=0||m.h<=0||
            typeof m.asset?.src!=='string'||m.asset.src.length>22000000||!raster.test(m.asset.src))throw Error('слой');
-        return {kind:'imageLayer',id:m.id,name:m.name.slice(0,140)||'Изображение',asset:{src:m.asset.src},x:m.x,y:m.y,w:m.w,h:m.h,
+        return {kind:'imageLayer',id:m.id,name:m.name.slice(0,140)||'Изображение',asset:{src:m.asset.src,...(Number.isInteger(m.asset.fillWidth)&&Number.isInteger(m.asset.fillHeight)&&m.asset.fillWidth>0&&m.asset.fillHeight>0&&m.asset.fillWidth<=maxSides&&m.asset.fillHeight<=maxSides&&m.asset.fillWidth*m.asset.fillHeight<=maxPixels?{fillWidth:m.asset.fillWidth,fillHeight:m.asset.fillHeight}:{})},x:m.x,y:m.y,w:m.w,h:m.h,
           hidden:m.hidden===true,locked:m.locked===true};
       }
       const common={kind:m.kind,size:safeSize(m.size,8),color:hex(m.color)};
@@ -3436,15 +3627,17 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
     let raw=null,pendingMask=null;
     function tip(s,bad=false){ui('Tip').textContent=s;ui('Tip').dataset.error=String(bad)}
     function guidance(){
+      if(any&&clean.checked){tip('Предпросмотр без фона. Сними галочку, чтобы увидеть снимок целиком.');return}
       const text={
-        auto:any?(clean.checked?'Сними галочку «Без фона», чтобы увидеть другие объекты.':'Нажми на другой объект, чтобы заменить выделение.'):engine?'Нажми на предмет, который хочешь оставить.':'Нажми на объект. При первом клике загрузится модуль «Авто» с Google и jsDelivr. Фото останется на устройстве.',
-        color:flip.checked?'Нажми на цвет фона. Подбери допуск, чтобы убрать лишнее.':'Нажми на участок одного цвета. Допуск регулирует границу.',
-        add:'Проведи кистью по части объекта, которую нужно вернуть.',
-        erase:'Закрась кистью то, что нужно убрать. Приблизь снимок для точности.',
+        auto:any?'Объект выделен. Скопируй его или убери фон. Чтобы сменить выделение, нажми на другой объект.':engine?'Нажми на объект в кадре. Вокруг него появится контур.':'Нажми на объект в кадре. Для первого выделения загрузится модуль с Google и jsDelivr.',
+        color:any?'Подстрой допуск и проверь контур. Для ручной правки выбери кисть.':flip.checked?'Нажми на цвет фона. Всё остальное попадёт в выделение.':'Нажми на участок одного цвета. Допуск регулирует границу.',
+        add:'Проведи кистью по участку, который нужно добавить к выделению.',
+        erase:'Убери лишнее из выделения кистью. Для точности увеличь снимок.',
         move:'Потяни снимок, чтобы сдвинуть его. Нажми на проценты, чтобы показать целиком.'
       };
       tip(text[mode])
     }
+
     function update(){
       const locked=processing||output;
       for(const b of tools){
@@ -3452,7 +3645,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
         b.disabled=locked||(b.dataset.mode==='erase'&&!any&&!pointer)||(b.dataset.mode==='auto'&&autoFail);
       }
       ui('Move').setAttribute('aria-pressed',String(mode==='move'));
-      for(const id of ['Save','Layer','Apply'])ui(id).disabled=locked||!any;
+      for(const id of ['Save','Copy','Layer','Apply'])ui(id).disabled=locked||!any;
       ui('Close').disabled=output;
       ui('Undo').disabled=locked||!undo.length;
       ui('Redo').disabled=locked||!redo.length;
@@ -3472,6 +3665,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       Object.assign(pic.style,{width:vw+'px',height:vh+'px',left:(sw-vw)/2+panX+'px',top:(sh-vh)/2+panY+'px'});
       ui('Fit').textContent=Math.round(zoom*100)+'%';
       ui('Less').disabled=zoom<=1;ui('More').disabled=zoom>=12;
+      if(any&&outlineStep!==Math.min(7,Math.max(1,Math.round(w/Math.max(1,vw))))){trace(alpha());render()}
     }
     function magnify(f,x=0,y=0){
       const z=clamp(zoom*f,1,12);panX=x+(panX-x)*z/zoom;panY=y+(panY-y)*z/zoom;zoom=z;place();
@@ -3494,25 +3688,43 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       for(let i=0;i<a.length;i++)d.data[4*i+3]=a[i];
       mc.putImageData(d,0,0);
     }
+    // Selection is only an overlay. Neither it nor the dimming touches the export mask.
+    const outline=make(1,1),oc=outline.getContext('2d');
+    let outlineStep=0;
+    function trace(a){
+      const d=oc.createImageData(w,h),px=d.data;
+      const s=outlineStep=Math.min(7,Math.max(1,Math.round(w/Math.max(1,pic.clientWidth))));
+      for(let i=0;i<a.length;i++){
+        const x=i%w,inside=a[i]>=100;
+        if((x>=s?a[i-s]>=100:false)===inside&&(x+s<w?a[i+s]>=100:false)===inside&&
+           (i>=s*w?a[i-w*s]>=100:false)===inside&&(i+s*w<a.length?a[i+w*s]>=100:false)===inside)continue;
+        const j=i*4;
+        px[j]=inside?255:16;px[j+1]=inside?255:59;px[j+2]=inside?255:139;px[j+3]=245;
+      }
+      oc.putImageData(d,0,0);
+    }
     function render(){
       if(!modal.open)return;
       draw.clearRect(0,0,w,h);
-      if(!any&&!pointer){draw.drawImage(base,0,0);return}
-      if(!clean.checked){
+      if((!any&&!pointer)||!clean.checked){
         draw.drawImage(base,0,0);
-        draw.fillStyle='rgba(17,36,72,.62)';draw.fillRect(0,0,w,h);
+        if(!any&&!pointer)return;
+        cc.clearRect(0,0,w,h);cc.fillStyle='rgba(15,29,53,.27)';cc.fillRect(0,0,w,h);
+        cc.globalCompositeOperation='destination-out';cc.drawImage(mask,0,0);cc.globalCompositeOperation='source-over';
+        draw.globalCompositeOperation='source-atop';draw.drawImage(bits,0,0);draw.globalCompositeOperation='source-over';
+        if(!pointer)draw.drawImage(outline,0,0);
+        return;
       }
-      cc.clearRect(0,0,w,h);cc.drawImage(base,0,0);
-      cc.globalCompositeOperation='destination-in';cc.drawImage(mask,0,0);cc.globalCompositeOperation='source-over';
-      draw.drawImage(bits,0,0);
+      draw.drawImage(base,0,0);draw.globalCompositeOperation='destination-in';draw.drawImage(mask,0,0);draw.globalCompositeOperation='source-over';
     }
+
     function refreshSoon(){cancelAnimationFrame(frameReq);frameReq=requestAnimationFrame(render)}
     function stash(){
       undo.push(any?alpha():null);if(undo.length>steps)undo.shift();redo.length=0;
     }
     function finishMask(a=null){
       if(a)put(a);
-      any=(a||alpha()).some(v=>v>20);
+      const values=a||alpha();any=values.some(v=>v>20);if(any)trace(values);
       if(!any)clean.checked=false;
       update();render();guidance();
     }
@@ -3531,7 +3743,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       if(next==='auto'&&autoFail)next='color';
       if(mode!=='color'||next!=='color')seed=null;
       if(next==='erase'&&!any)next='add';
-      if((next==='auto'||next==='color')&&mode!==next&&mode!=='move')clean.checked=false;
+      if((next==='auto'||next==='color'))clean.checked=false;
       mode=next;ring.hidden=true;
       ui('Slide').hidden=!brushMode()&&mode!=='color';
       ui('FlipBox').hidden=mode!=='color';
@@ -3586,7 +3798,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
     async function pick(x,y){
       const idx=Math.floor(y)*w+Math.floor(x);
       if(mode==='color'){
-        seed=idx;stash();const a=selectColor(idx);clean.checked=true;finishMask(a);return;
+        seed=idx;stash();const a=selectColor(idx);clean.checked=false;finishMask(a);return;
       }
       processing=true;update();tip('Ищу границы объекта…');
       const sid=session;
@@ -3599,15 +3811,15 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
         if(!a.some(n=>n>55)){
           tip('Не нашёл объект. Нажми ближе к центру или выбери «По цвету».',true);return;
         }
-        stash();clean.checked=true;finishMask(a);
+        stash();clean.checked=false;finishMask(a);
       }catch(error){
         if(session!==sid||!modal.open)return;
         processing=false;
         if(!engine){
-          tip('Не удалось загрузить модуль «Авто». Проверь соединение и нажми на снимок ещё раз или выбери «По цвету».',true);
+          tip('Не удалось загрузить модуль выделения. Проверь соединение и нажми на снимок ещё раз или выбери «По цвету».',true);
         }else{
           autoFail=true;switchTo('color');
-          tip('Здесь «Авто» недоступно. Выбери участок по цвету или открой файл в Chrome с WebGL 2.',true);
+          tip('Автовыделение недоступно. Выбери участок по цвету или открой файл в Chrome с WebGL 2.',true);
         }
       }finally{if(modal.open&&session===sid){processing=false;update()}}
     }
@@ -3673,7 +3885,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       return a;
     };
     try{
-      tip('Загружаю модуль «Авто»… Фото остаётся на устройстве.');
+      tip('Загружаю модуль выделения… Фото остаётся на устройстве.');
       const [js,wasm,model]=await Promise.all([
         unbox($('localsegmenter').textContent),
         get('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.wasm','sha256-8A7Ecx+qI7PnFNAOiNTRDi31wKQn06K0rm41Jv3RTvc=',9574032),
@@ -3720,21 +3932,22 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
   }
 
 
-    function bounds(){
+    function bounds(padding=1){
       const a=alpha();
       let x1=w,y1=h,x2=-1,y2=-1;
       for(let i=0;i<a.length;i++)if(a[i]){
         const x=i%w,y=Math.floor(i/w);x1=Math.min(x,x1);y1=Math.min(y,y1);x2=Math.max(x,x2);y2=Math.max(y,y2)
       }
-      const x=Math.max(0,Math.floor((x1-1)*W/w)),y=Math.max(0,Math.floor((y1-1)*H/h));
-      return {x,y,w:Math.min(W,Math.ceil((x2+2)*W/w))-x,h:Math.min(H,Math.ceil((y2+2)*H/h))-y};
+      const x=Math.max(0,Math.floor((x1-padding)*W/w)),y=Math.max(0,Math.floor((y1-padding)*H/h));
+      return {x,y,w:Math.min(W,Math.ceil((x2+1+padding)*W/w))-x,h:Math.min(H,Math.ceil((y2+1+padding)*H/h))-y};
     }
     function valid(){return active===selectedFile&&marks()===original&&W===canvas.width&&H===canvas.height}
     async function exportObject(kind){
       if(!any||processing||output||pointer)return;
       if(!valid()){tip('Лист изменился. Закрой окно и выдели объект ещё раз.',true);return}
-      const sheetCopy=kind==='sheet',asLayer=kind==='layer';
-      const rect=asLayer?bounds():{x:0,y:0,w:W,h:H};
+      const sheetCopy=kind==='sheet',asLayer=kind==='layer',copying=kind==='copy';
+      if(copying&&copyPending)return;
+      const rect=copying?bounds(0):asLayer?bounds():{x:0,y:0,w:W,h:H};
       if((asLayer||sheetCopy)&&(currentPixels()+rect.w*rect.h>boardPixels||(sheetCopy&&files.length>=maxFiles))){
         tip('На доске мало места. Скачай результат в PNG.',true);return
       }
@@ -3750,8 +3963,14 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
         g.drawImage(canvas,-rect.x,-rect.y);g.globalCompositeOperation='destination-in';
         g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
         g.drawImage(mask,-rect.x,-rect.y,W,H);
-        const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
-        if(!blob)throw Error('export');
+        const png=pngBlob(cv);
+        if(copying){
+          const ok=await writePng(png,'Объект',rect.w,rect.h);
+          if(ok)tip('Объект скопирован без фона · '+rect.w+' × '+rect.h+' px. На другом листе открой «Слои» и нажми «Вставить как слой».');
+          else tip('Доступ к буферу закрыт. Копия в «Метке» доступна через «Слои» → «Вставить как слой».',true);
+          return;
+        }
+        const blob=await png;
         cv.width=cv.height=1;
         if(!valid())throw Error('sheet');
         if(kind==='save'){downloadBlob(blob,name);tip('PNG с прозрачным фоном отправлен в загрузки.');return}
@@ -3772,9 +3991,10 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
           modal.close();say('Новый лист без фона. Оригинал остался на доске. Для прозрачности выбери PNG.');
         }
       }catch(error){
-        tip(kind==='save'?'Не удалось собрать PNG. Попробуй снимок поменьше.':'Не удалось добавить объект. Исходник на месте. Попробуй скачать PNG.',true)
+        tip(copying?'Не удалось скопировать объект. Попробуй скачать PNG.':kind==='save'?'Не удалось собрать PNG. Попробуй снимок поменьше.':'Не удалось добавить объект. Исходник на месте. Попробуй скачать PNG.',true)
       }finally{if(cv)cv.width=cv.height=1;output=false;if(modal.open)update()}
     }
+    ui('Copy').onclick=()=>exportObject('copy');
     ui('Layer').onclick=()=>exportObject('layer');
     ui('Save').onclick=()=>exportObject('save');
     ui('Apply').onclick=()=>exportObject('sheet');
@@ -3782,6 +4002,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
     ui('Close').onclick=()=>{if(!output)modal.close()};
     modal.addEventListener('keydown',e=>{
       if(e.ctrlKey||e.metaKey){
+        if(e.code==='KeyC'&&!e.shiftKey&&!e.altKey&&!window.getSelection()?.toString()){e.preventDefault();if(!e.repeat)ui('Copy').click();return}
         if(e.code==='KeyZ'||e.code==='KeyY'){
           e.preventDefault();ui(e.shiftKey||e.code==='KeyY'?'Redo':'Undo').click()
         }else if(e.code==='KeyS'){e.preventDefault();ui('Save').click()}
@@ -3791,7 +4012,7 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       if(modal.open)return;
       session++;cancelAnimationFrame(frameReq);cancelAnimationFrame(pendingMask);disposeWorker();
       undo=[];redo=[];pointer=selectedFile=original=seed=raw=null;
-      for(const c of [image,base,bits,mask])c.width=c.height=1;
+      for(const c of [image,base,bits,mask,outline])c.width=c.height=1;
     };
     $('cutObject').onclick=()=>{
       if(!active||busy||gesture||frameDrag||layerGesture||closeTarget||modal.open)return;
@@ -3799,13 +4020,13 @@ body>header{--edge:clamp(10px,1.65vw,24px);--bar-gap:clamp(6px,1vw,14px)}
       selectedFile=active;original=marks();W=canvas.width;H=canvas.height;
       const scale=Math.min(1,2400/Math.max(W,H),Math.sqrt(3.2e6/(W*H)));
       w=Math.max(1,Math.round(W*scale));h=Math.max(1,Math.round(H*scale));
-      for(const c of [base,image,bits,mask]){c.width=w;c.height=h}
+      for(const c of [base,image,bits,mask,outline]){c.width=w;c.height=h}
       bc.drawImage(canvas,0,0,w,h);
       undo=[];redo=[];steps=Math.min(25,Math.max(6,Math.floor(36e6/(w*h))));
       clean.checked=false;flip.checked=false;seed=raw=pointer=null;any=processing=output=false;
       zoom=1;panX=panY=0;session++;
-      modal.showModal();place();switchTo('auto');ui('Close').focus({preventScroll:true});
-      if(autoFail)tip('Авто недоступно. Отметь участок по цвету или выдели объект кистью.')
+      modal.showModal();place();switchTo('auto');ui(autoFail?'Color':'Auto').focus({preventScroll:true});
+      if(autoFail)tip('Автовыделение недоступно. Отметь участок по цвету или выдели объект кистью.')
     };
   })();
 
